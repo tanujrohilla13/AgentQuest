@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agent Quest — Learn Agentic AI</title>
+<style>
+  :root { --bg:#0e1116; --panel:#161b22; --line:#2a313c; --text:#e6edf3; --muted:#8b949e; --acc:#7ee787; --warn:#f0883e; --blue:#79c0ff; --pink:#ff7b9c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, Segoe UI, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:20px; } header h1 span { color:var(--acc); }
+  #xp { color:var(--muted); font-size:14px; }
+  main { display:grid; grid-template-columns:240px 1fr 340px; gap:14px; padding:14px; height:calc(100vh - 58px); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; overflow:auto; }
+  .lvl { padding:10px; border-radius:8px; cursor:pointer; margin-bottom:6px; border:1px solid transparent; }
+  .lvl:hover { background:#1f2630; } .lvl.active { border-color:var(--blue); background:#1a2230; }
+  .lvl small { display:block; color:var(--muted); font-size:12px; }
+  .lvl .done { color:var(--acc); float:right; }
+  h2 { margin:0 0 4px; font-size:18px; } .concept { color:var(--blue); font-size:13px; margin-bottom:10px; }
+  .lesson { font-size:14px; line-height:1.5; color:#c9d1d9; }
+  .mission { background:#1d2a1f; border-left:3px solid var(--acc); padding:10px; border-radius:6px; margin:12px 0; font-size:14px; }
+  .hint { color:var(--muted); font-size:13px; cursor:pointer; } .hint b { color:var(--warn); }
+  #center { display:flex; flex-direction:column; }
+  #chat { flex:1; overflow:auto; margin:12px 0; }
+  .msg { padding:10px 12px; border-radius:8px; margin:8px 0; white-space:pre-wrap; font-size:14px; line-height:1.45; }
+  .user { background:#1f3047; margin-left:15%; } .bot { background:#20252d; margin-right:5%; }
+  .game { background:#2b2213; color:#f2cc8f; font-size:13px; } .win { background:#16331d; color:var(--acc); font-weight:600; }
+  form { display:flex; gap:8px; }
+  textarea { flex:1; background:#0d1117; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font:inherit; resize:none; height:56px; }
+  button { background:var(--acc); color:#0e1116; border:0; border-radius:8px; padding:0 18px; font-weight:700; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); padding:6px 10px; font-weight:400; }
+  button:disabled { opacity:.5; }
+  .step { font-family: ui-monospace, Consolas, monospace; font-size:12px; padding:8px; border-radius:6px; margin-bottom:6px; background:#0d1117; border-left:3px solid var(--line); word-break:break-word; }
+  .step b { display:block; margin-bottom:2px; }
+  .k-tool { border-color:var(--blue); } .k-agent { border-color:#d2a8ff; } .k-guardrail { border-color:var(--pink); }
+  .k-memory { border-color:var(--warn); } .k-eval { border-color:var(--acc); } .k-handoff { border-color:#d2a8ff; }
+  .iq li { font-size:13px; margin-bottom:6px; color:#c9d1d9; }
+  h3 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 8px; }
+  nav { display:flex; gap:8px; } .tab.on { color:var(--text); border-color:var(--blue); }
+  .month { margin-bottom:14px; } .month > b { font-size:14px; } .month small { color:var(--muted); }
+  .bar { height:6px; background:#0d1117; border-radius:4px; overflow:hidden; margin:4px 0 8px; }
+  .bar i { display:block; height:100%; background:var(--acc); }
+  .mod { padding:7px 9px; border-radius:6px; cursor:pointer; font-size:13px; display:flex; justify-content:space-between; }
+  .mod:hover { background:#1f2630; } .mod.active { background:#1a2230; outline:1px solid var(--blue); }
+  .chk { display:flex; gap:8px; align-items:flex-start; padding:6px 0; font-size:14px; cursor:pointer; }
+  .chk input { margin-top:3px; accent-color:var(--acc); }
+  .chk.on span { color:var(--muted); text-decoration:line-through; }
+  .tags span { display:inline-block; font-size:11px; padding:2px 8px; border-radius:10px; background:#1f2630; color:var(--blue); margin:0 4px 4px 0; }
+  ul.learn li { font-size:14px; margin-bottom:4px; color:#c9d1d9; }
+  #notes { width:100%; height:140px; }
+  .big { font-size:28px; font-weight:700; color:var(--acc); }
+  @media (max-width: 900px) { main { grid-template-columns:1fr; height:auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 Agent <span>Quest</span></h1>
+  <nav>
+    <button class="ghost tab" id="tabRoad" onclick="showView('road')">🗺️ 6-Month Roadmap</button>
+    <button class="ghost tab" id="tabGame" onclick="showView('game')">🎮 Concept Levels</button>
+    <button class="ghost tab" id="tabInt" onclick="showView('int')">🎤 Interview Prep</button>
+  </nav>
+  <button class="ghost" onclick="openSettings()">⚙️ Settings</button>
+  <div id="xp">Levels cleared: 0 / 7</div>
+</header>
+
+<main id="roadView">
+  <aside class="panel" id="months"></aside>
+  <section class="panel" id="modDetail"></section>
+  <aside class="panel">
+    <h3 style="margin-top:0">Your progress</h3>
+    <div id="stats"></div>
+    <h3>▶ Next task</h3>
+    <div id="nextTask" class="mission"></div>
+    <h3>Daily routine (2 hrs after office)</h3>
+    <ol class="iq" id="routine"></ol>
+  </aside>
+</main>
+
+<main id="intView" style="display:none">
+  <aside class="panel">
+    <h3 style="margin-top:0">Mode</h3>
+    <div class="mod" onclick="startFlash()">🃏 Flashcards (due today)</div>
+    <div class="mod" onclick="startMock()">🎙️ Mock interview (5 Qs, AI graded)</div>
+    <div class="mod" onclick="showCoding()">⌨️ Machine coding rounds</div>
+    <div class="mod" onclick="browse()">📖 Browse all questions</div>
+    <h3>Topics</h3><div id="cats"></div>
+  </aside>
+  <section class="panel" id="intMain"></section>
+  <aside class="panel">
+    <h3 style="margin-top:0">Interview readiness</h3>
+    <div id="intStats"></div>
+    <h3>How to use</h3>
+    <ol class="iq">
+      <li>Daily: clear your due flashcards (10–15 min). Answer out loud <i>before</i> revealing.</li>
+      <li>2x a week: a mock interview. Type answers like you'd speak them.</li>
+      <li>Weekend: one machine coding round, timed.</li>
+      <li>Ready when: 80%+ mastered and mock average ≥ 7.5.</li>
+    </ol>
+  </aside>
+</main>
+
+<main id="gameView" style="display:none">
+  <aside class="panel" id="levels"></aside>
+
+  <section class="panel" id="center">
+    <div id="info"></div>
+    <div id="chat"></div>
+    <form id="form">
+      <textarea id="input" placeholder="Talk to the agent… (Enter to send)"></textarea>
+      <button id="send">Send</button>
+    </form>
+  </section>
+
+  <aside class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">Agent trace</h3>
+      <button class="ghost" id="reset">Reset level</button>
+    </div>
+    <p style="color:var(--muted);font-size:12px">Everything the agent did behind the scenes: tool calls, memory, handoffs, guardrails.</p>
+    <div id="trace"></div>
+    <h3>Interview questions</h3>
+    <ol class="iq" id="iq"></ol>
+  </aside>
+</main>
+
+<div id="settings" style="display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center">
+  <div class="panel" style="width:min(460px,92vw)">
+    <h2>⚙️ AI settings</h2>
+    <p class="lesson">Agent levels and the mock interviewer need an LLM. Get a <b>free</b> key at <a href="https://console.groq.com/keys" target="_blank" style="color:var(--blue)">console.groq.com/keys</a>. Your key stays in this browser only.</p>
+    <label style="font-size:13px">Endpoint</label><input id="sEndpoint" class="inp">
+    <label style="font-size:13px">Model</label><input id="sModel" class="inp">
+    <label style="font-size:13px">API key</label><input id="sKey" class="inp" type="password" placeholder="gsk_...">
+    <div style="display:flex;gap:8px;margin-top:12px"><button onclick="saveSettings()" style="padding:10px 18px">Save</button>
+    <button class="ghost" onclick="closeSettings()">Cancel</button></div>
+    <h3>Backup progress</h3>
+    <div style="display:flex;gap:8px"><button class="ghost" onclick="exportProgress()">⬇ Export</button>
+    <label class="ghost" style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--muted)">⬆ Import<input type="file" accept=".json" onchange="importProgress(this)" hidden></label></div>
+  </div>
+</div>
+<style>.inp{width:100%;background:#0d1117;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;margin:4px 0 10px;font:inherit}</style>
+<script src="app.js"></script>
+<script>
+function openSettings(){ const s=aqSettings(); sEndpoint.value=s.endpoint; sModel.value=s.model; sKey.value=s.apiKey; settings.style.display='flex'; }
+function closeSettings(){ settings.style.display='none'; }
+function saveSettings(){ aqSaveSettings({endpoint:sEndpoint.value.trim(),model:sModel.value.trim(),apiKey:sKey.value.trim()}); closeSettings(); }
+function exportProgress(){ let d='{}'; try{ d=localStorage.getItem('aq-progress')||'{}'; }catch{} const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([d],{type:'application/json'})); a.download='agentquest-progress.json'; a.click(); }
+async function importProgress(inp){ const t=await inp.files[0].text(); try{ JSON.parse(t); localStorage.setItem('aq-progress',t); location.reload(); }catch{ alert('Invalid file'); } }
+</script>
+<script>
+const sessionId = localStorageSafe('aq-session') || crypto.randomUUID();
+saveSafe('aq-session', sessionId);
+let levels = [], current = null, cleared = [];
+
+function localStorageSafe(k){ try { return localStorage.getItem(k); } catch { return null; } }
+function saveSafe(k,v){ try { localStorage.setItem(k,v); } catch {} }
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+async function init() {
+  levels = await (await fetch('/api/game/levels')).json();
+  cleared = await (await fetch(`/api/game/progress/${sessionId}`)).json();
+  renderLevels(); select(levels[0].id);
+}
+
+function renderLevels() {
+  $('levels').innerHTML = levels.map(l => `
+    <div class="lvl ${current?.id===l.id?'active':''}" onclick="select(${l.id})">
+      ${cleared.includes(l.id) ? '<span class="done">✔</span>' : ''}
+      Level ${l.id}: ${esc(l.title)}<small>${esc(l.concept)}</small>
+    </div>`).join('');
+}
+
+function select(id) {
+  current = levels.find(l => l.id === id);
+  renderLevels();
+  $('info').innerHTML = `
+    <h2>Level ${current.id}: ${esc(current.title)}</h2>
+    <div class="concept">📚 ${esc(current.concept)}</div>
+    <div class="lesson">${esc(current.lesson)}</div>
+    <div class="mission">🎯 <b>Mission:</b> ${esc(current.mission)}</div>
+    <div class="hint" id="hint">💡 Show hint</div>`;
+  $('hint').onclick = () => { $('hint').innerHTML = '<b>Hint:</b> ' + esc(current.hint); };
+  $('chat').innerHTML = ''; $('trace').innerHTML = '';
+  $('iq').innerHTML = current.interviewQuestions.map(q => `<li>${esc(q)}</li>`).join('');
+}
+
+function addMsg(text, cls) {
+  const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text;
+  $('chat').appendChild(d); $('chat').scrollTop = $('chat').scrollHeight;
+}
+
+function renderTrace(steps) {
+  $('trace').innerHTML = steps.length ? steps.map(s => `
+    <div class="step k-${s.kind}"><b>${esc(s.kind.toUpperCase())} · ${esc(s.actor)}</b>${esc(s.detail)}</div>`).join('')
+    : '<div class="step">No actions — the LLM answered from its own knowledge.</div>';
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const message = $('input').value.trim(); if (!message) return;
+  $('input').value = ''; addMsg(message, 'user');
+  $('send').disabled = true; $('send').textContent = '…';
+  try {
+    const res = await fetch('/api/game/play', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ sessionId, levelId: current.id, message }) });
+    if (!res.ok) { addMsg('⚠️ ' + await res.text(), 'game'); return; }
+    const r = await res.json();
+    addMsg(r.reply || '(empty reply)', 'bot');
+    renderTrace(r.trace);
+    if (r.levelCleared) {
+      addMsg('🏆 LEVEL CLEARED! ' + (r.gameMessage || ''), 'win');
+      if (!cleared.includes(current.id)) { cleared.push(current.id); renderLevels(); }
+    } else if (r.gameMessage) addMsg('🎮 ' + r.gameMessage, 'game');
+  } catch (err) { addMsg('⚠️ ' + err.message, 'game'); }
+  finally { $('send').disabled = false; $('send').textContent = 'Send'; }
+};
+
+$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('form').requestSubmit(); } };
+
+$('reset').onclick = async () => {
+  await fetch('/api/game/reset', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ sessionId, levelId: current.id }) });
+  select(current.id); addMsg('Level reset. Memory cleared.', 'game');
+};
+
+// ═══════════════ 6-MONTH ROADMAP ═══════════════
+let cur = null, prog = { modules:{}, levelsCleared:[], streak:0 }, curMod = null, noteTimer = null;
+const allMods = () => cur.months.flatMap(m => m.modules);
+const itemsOf = m => [...m.build.map((t,i)=>({id:'b'+i,t})), ...m.done.map((t,i)=>({id:'d'+i,t:'✅ '+t}))];
+const checkedOf = id => prog.modules[id]?.checked || [];
+const pct = m => Math.round(100 * checkedOf(m.id).length / itemsOf(m).length);
+
+function showView(v) {
+  $('roadView').style.display = v==='road' ? 'grid' : 'none';
+  $('gameView').style.display = v==='game' ? 'grid' : 'none';
+  $('intView').style.display = v==='int' ? 'grid' : 'none';
+  $('tabInt').classList.toggle('on', v==='int');
+  $('tabRoad').classList.toggle('on', v==='road'); $('tabGame').classList.toggle('on', v==='game');
+  saveSafe('aq-view', v);
+}
+
+async function loadRoadmap() {
+  cur = await (await fetch('/api/campaign')).json();
+  await refreshProgress();
+  $('routine').innerHTML = cur.dailyRoutine.map(r => `<li>${esc(r)}</li>`).join('');
+  const next = await (await fetch('/api/campaign/next')).json();
+  selectMod(next.moduleId || allMods()[0].id);
+}
+
+async function refreshProgress() {
+  prog = await (await fetch('/api/campaign/progress')).json();
+  renderMonths(); renderStats(); renderNext();
+}
+
+function renderMonths() {
+  $('months').innerHTML = `<p style="font-size:13px;color:var(--muted);margin-top:0">Project: <b style="color:var(--text)">${esc(cur.project)}</b></p>` +
+    cur.months.map(mo => {
+      const done = mo.modules.filter(m => pct(m)===100).length;
+      const p = Math.round(mo.modules.reduce((s,m)=>s+pct(m),0) / mo.modules.length);
+      return `<div class="month"><b>MONTH ${mo.id} · ${esc(mo.title)}</b><br><small>${done}/${mo.modules.length} modules</small>
+        <div class="bar"><i style="width:${p}%"></i></div>
+        ${mo.modules.map(m => `<div class="mod ${curMod?.id===m.id?'active':''}" onclick="selectMod('${m.id}')">
+          <span>${m.id} ${esc(m.title)}</span><span>${pct(m)===100?'✔':pct(m)?pct(m)+'%':''}</span></div>`).join('')}
+      </div>`;
+    }).join('');
+}
+
+function renderStats() {
+  const mods = allMods(), total = mods.reduce((s,m)=>s+itemsOf(m).length,0);
+  const done = mods.reduce((s,m)=>s+checkedOf(m.id).length,0);
+  $('stats').innerHTML = `<div class="big">${Math.round(100*done/total)}%</div>
+    <div class="bar"><i style="width:${100*done/total}%"></i></div>
+    <div style="font-size:13px;color:#c9d1d9">✔ ${mods.filter(m=>pct(m)===100).length}/${mods.length} modules · ${done}/${total} tasks<br>
+    🔥 ${prog.streak}-day streak · 🎮 ${prog.levelsCleared.length}/7 concept levels</div>`;
+  $('xp').textContent = `XP: ${done*10 + prog.levelsCleared.length*50}`;
+}
+
+async function renderNext() {
+  const n = await (await fetch('/api/campaign/next')).json();
+  $('nextTask').innerHTML = n.moduleId
+    ? `<b>${esc(n.moduleId)} ${esc(n.module)}</b><br>${esc(n.task)}<br><br><button class="ghost" onclick="selectMod('${n.moduleId}')">Open module</button>`
+    : esc(n.task);
+}
+
+function selectMod(id) {
+  curMod = allMods().find(m => m.id === id);
+  const month = cur.months.find(mo => mo.modules.includes(curMod));
+  const c = checkedOf(id), notes = prog.modules[id]?.notes || '';
+  $('modDetail').innerHTML = `
+    <small style="color:var(--muted)">MONTH ${month.id} · ${esc(month.title)}</small>
+    <h2>${curMod.id} ${esc(curMod.title)} <span style="color:var(--acc);font-size:14px">${pct(curMod)}%</span></h2>
+    <div class="concept">🎯 ${esc(curMod.goal)}</div>
+    <div class="tags">${curMod.stack.map(s=>`<span>${esc(s)}</span>`).join('')}</div>
+    <h3>📚 Learn</h3><ul class="learn">${curMod.learn.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+    <h3>🛠️ Build tasks (in ${esc(cur.project)})</h3>
+    ${curMod.build.map((t,i)=>chk('b'+i,t,c)).join('')}
+    <h3>✅ Done when</h3>
+    ${curMod.done.map((t,i)=>chk('d'+i,t,c)).join('')}
+    <h3>🎤 Interview questions — answer out loud</h3>
+    <ol class="iq">${curMod.interview.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
+    <h3>📝 My notes (auto-saved)</h3>
+    <textarea id="notes" placeholder="What I learned, mistakes, my interview answers…">${esc(notes)}</textarea>`;
+  $('notes').oninput = () => { clearTimeout(noteTimer); noteTimer = setTimeout(saveNotes, 600); };
+  renderMonths();
+}
+
+const chk = (id,t,c) => `<label class="chk ${c.includes(id)?'on':''}"><input type="checkbox" ${c.includes(id)?'checked':''}
+  onchange="toggle('${id}',this.checked)"><span>${esc(t)}</span></label>`;
+
+async function toggle(itemId, checked) {
+  await fetch(`/api/campaign/modules/${curMod.id}/check`, { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ itemId, checked }) });
+  const wasDone = pct(curMod)===100;
+  await refreshProgress(); selectMod(curMod.id);
+  if (!wasDone && pct(curMod)===100) alertBanner(`🏆 Module ${curMod.id} complete!`);
+}
+
+async function saveNotes() {
+  await fetch(`/api/campaign/modules/${curMod.id}/notes`, { method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ notes: $('notes').value }) });
+  (prog.modules[curMod.id] ||= { checked:[] }).notes = $('notes').value;
+}
+
+function alertBanner(text) {
+  const d = document.createElement('div'); d.className = 'msg win'; d.textContent = text;
+  $('modDetail').prepend(d); setTimeout(() => d.remove(), 4000);
+}
+
+showView(localStorageSafe('aq-view') || 'road');
+loadRoadmap();
+init();
+// ═══════════════ INTERVIEW PREP ═══════════════
+let bank = null, ip = { cards:{} }, queue = [], qi = 0, filterCat = null;
+const post = (u,b) => fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const shuffle = a => a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const lvlColor = l => ({Easy:'var(--acc)',Medium:'var(--warn)',Hard:'var(--pink)'}[l]);
+
+async function loadInterview() {
+  bank = await (await fetch('/api/interview')).json();
+  await refreshInt();
+  startFlash();
+}
+
+async function refreshInt() {
+  ip = await (await fetch('/api/interview/progress')).json();
+  const ready = Math.round(100 * ip.mastered / ip.total);
+  $('intStats').innerHTML = `<div class="big">${ready}%</div><div class="bar"><i style="width:${ready}%"></i></div>
+    <div style="font-size:13px;color:#c9d1d9">🧠 ${ip.mastered}/${ip.total} mastered<br>📅 ${ip.due} due now<br>
+    🎙️ Mock avg: ${ip.mockAverage}/10 (${ip.mockCount} answers)<br><br>
+    ${ready>=80 && ip.mockAverage>=7.5 ? '✅ <b style="color:var(--acc)">Interview ready!</b>' : '⏳ Keep going: target 80% + 7.5 avg'}</div>`;
+  const cats = [...new Set(bank.questions.map(q=>q.category))];
+  $('cats').innerHTML = cats.map(c => {
+    const qs = bank.questions.filter(q=>q.category===c), m = qs.filter(q=>(ip.cards[q.id]?.box||0)>=5).length;
+    return `<div class="mod" onclick="startFlash('${c}')"><span>${esc(c)}</span><span>${m}/${qs.length}</span></div>`;
+  }).join('');
+}
+
+function startFlash(cat) {
+  filterCat = cat || null;
+  const now = new Date();
+  queue = bank.questions.filter(q => (!cat || q.category===cat) && (!ip.cards[q.id] || new Date(ip.cards[q.id].due) <= now));
+  if (cat && !queue.length) queue = bank.questions.filter(q => q.category===cat);
+  queue = shuffle(queue); qi = 0; showCard();
+}
+
+function showCard() {
+  if (qi >= queue.length) { $('intMain').innerHTML = '<h2>🎉 All caught up!</h2><p class="lesson">No cards due. Try a mock interview or pick a topic on the left to practice it.</p>'; return; }
+  const q = queue[qi];
+  $('intMain').innerHTML = `<small style="color:var(--muted)">Card ${qi+1}/${queue.length} · ${esc(q.category)} · <span style="color:${lvlColor(q.level)}">${q.level}</span></small>
+    <h2 style="margin:14px 0">${esc(q.question)}</h2>
+    <p class="lesson">🗣️ Say your answer out loud first, then reveal.</p>
+    <button onclick="reveal()" style="padding:10px 18px">Reveal answer</button>
+    <div id="ans"></div>`;
+}
+
+function reveal() {
+  const q = queue[qi];
+  $('ans').innerHTML = `<div class="mission" style="margin-top:16px">${esc(q.answer)}</div>
+    ${q.followUp ? `<p class="hint">🔁 Likely follow-up: <b>${esc(q.followUp)}</b></p>` : ''}
+    <p style="font-size:13px;color:var(--muted)">How well did you know it?</p>
+    <div style="display:flex;gap:8px">${['again','hard','good','easy'].map(r=>`<button class="ghost" onclick="rate('${r}')">${r}</button>`).join('')}</div>`;
+}
+
+async function rate(r) { await post('/api/interview/rate',{questionId:queue[qi].id,rating:r}); qi++; await refreshInt(); showCard(); }
+
+function startMock() {
+  const pick = l => shuffle(bank.questions.filter(q=>q.level===l));
+  queue = [...pick('Easy').slice(0,1), ...pick('Medium').slice(0,2), ...pick('Hard').slice(0,2)]; qi = 0; mockQ();
+}
+
+function mockQ() {
+  if (qi >= queue.length) { $('intMain').innerHTML = '<h2>🏁 Mock interview finished</h2><p class="lesson">Check your scores on the right. Review the MISSING points in your roadmap notes.</p><button onclick="startMock()" style="padding:10px 18px">Another round</button>'; return; }
+  const q = queue[qi];
+  $('intMain').innerHTML = `<small style="color:var(--muted)">Question ${qi+1}/5 · ${esc(q.category)} · <span style="color:${lvlColor(q.level)}">${q.level}</span></small>
+    <h2 style="margin:14px 0">🎙️ ${esc(q.question)}</h2>
+    <textarea id="mockAns" style="width:100%;height:160px" placeholder="Answer like you'd speak in the interview…"></textarea>
+    <div style="margin-top:8px;display:flex;gap:8px"><button id="grade" onclick="grade()" style="padding:10px 18px">Submit to interviewer</button>
+    <button class="ghost" onclick="qi++;mockQ()">Skip</button></div><div id="fb"></div>`;
+}
+
+async function grade() {
+  $('grade').disabled = true; $('grade').textContent = 'Grading…';
+  const r = await post('/api/interview/evaluate',{questionId:queue[qi].id,answer:$('mockAns').value});
+  if (!r.ok) { $('fb').innerHTML = `<div class="msg game">⚠️ ${esc(await r.text())}</div>`; $('grade').disabled=false; $('grade').textContent='Retry'; return; }
+  const j = await r.json();
+  $('fb').innerHTML = `<div class="msg ${j.score>=7?'win':'game'}">Score: ${j.score}/10</div><div class="msg bot">${esc(j.feedback)}</div>
+    <button onclick="qi++;mockQ()" style="padding:10px 18px">Next question</button>`;
+  refreshInt();
+}
+
+function showCoding() {
+  $('intMain').innerHTML = '<h2>⌨️ Machine coding rounds</h2><p class="lesson">Set a timer. Build it in a fresh Web API project. Then ask me for a code review.</p>' +
+    bank.coding.map(c=>`<div class="mission"><b>${esc(c.title)}</b> · ⏱️ ${esc(c.time)}<br>${esc(c.task)}</div>`).join('');
+}
+
+function browse() {
+  $('intMain').innerHTML = '<h2>📖 All questions</h2>' + bank.questions.map(q=>`<details style="margin-bottom:8px">
+    <summary style="cursor:pointer"><span style="color:${lvlColor(q.level)}">●</span> ${esc(q.question)} <small style="color:var(--muted)">· ${esc(q.category)}</small></summary>
+    <div class="mission">${esc(q.answer)}</div></details>`).join('');
+}
+
+loadInterview();
+</script>
+</body>
+</html>

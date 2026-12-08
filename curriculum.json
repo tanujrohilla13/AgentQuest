@@ -1,0 +1,1203 @@
+{
+ "project": "FinSight AI",
+ "projectPitch": "An AI investment research platform: chat with financial reports, AI agents that research stocks, watch markets and analyze portfolios. Built with ASP.NET Core, Angular, React, SQL Server, Redis, Docker and AWS.",
+ "dailyRoutine": [
+  "20 min: revise yesterday's interview questions",
+  "60 min: build today's tasks",
+  "20 min: learn the concept + write notes in the module",
+  "10 min: answer interview questions out loud"
+ ],
+ "months": [
+  {
+   "id": 1,
+   "title": "AI Foundation",
+   "outcome": "A secure .NET AI backend with chat, streaming and cost tracking, plus an Angular chat UI.",
+   "modules": [
+    {
+     "id": "1.1",
+     "title": "AI Gateway",
+     "goal": "Build one place in your backend that talks to every LLM provider.",
+     "learn": [
+      "Clean Architecture (Domain/Application/Infrastructure/Api)",
+      "Dependency Injection and the Options pattern",
+      "Semantic Kernel IChatCompletionService",
+      "Provider abstraction: OpenAI, Ollama, Azure OpenAI",
+      "Polly retries and timeouts for LLM calls"
+     ],
+     "build": [
+      "Create the FinSight solution with 4 Clean Architecture projects + test project",
+      "Add IAiGateway interface in Application, implementation in Infrastructure",
+      "Switch provider by appsettings without code change",
+      "Add Polly retry (3x, exponential) + 30s timeout",
+      "Add Serilog with request logging and a CorrelationId middleware",
+      "Add global exception middleware returning ProblemDetails"
+     ],
+     "done": [
+      "POST /api/v1/ai/complete works with Ollama AND OpenAI",
+      "Swagger shows versioned API",
+      "Logs show correlation id per request",
+      "Unit test mocks IAiGateway"
+     ],
+     "interview": [
+      "Why put LLM access behind an interface?",
+      "How do you handle a provider outage?",
+      "Explain your Clean Architecture layers and dependency rule."
+     ],
+     "stack": [
+      "ASP.NET Core Web API",
+      "Clean Architecture",
+      "DI",
+      "Middleware",
+      "Serilog",
+      "API versioning",
+      "Swagger"
+     ]
+    },
+    {
+     "id": "1.2",
+     "title": "AI Chat",
+     "goal": "Multi-turn chat with saved conversations in SQL Server.",
+     "learn": [
+      "ChatHistory roles: system, user, assistant",
+      "EF Core entities and relationships (User 1-* Conversation 1-* Message)",
+      "Repository + Unit of Work",
+      "Pagination, filtering, sorting"
+     ],
+     "build": [
+      "Design tables Conversations and Messages with indexes on UserId, CreatedAt",
+      "EF Core migrations",
+      "CQRS with MediatR: SendMessageCommand, GetConversationsQuery",
+      "Paged conversation list with search and sort",
+      "Angular chat page (component + service + interceptor)"
+     ],
+     "done": [
+      "Chat continues across turns",
+      "Conversation list paginated server-side",
+      "FluentValidation on commands",
+      "Integration test with WebApplicationFactory"
+     ],
+     "interview": [
+      "Why paginate on the server?",
+      "Explain CQRS and when it is overkill.",
+      "How does EF Core change tracking work?"
+     ],
+     "stack": [
+      "EF Core",
+      "SQL Server",
+      "Indexing",
+      "CQRS",
+      "MediatR",
+      "Angular",
+      "Pagination"
+     ]
+    },
+    {
+     "id": "1.3",
+     "title": "Streaming",
+     "goal": "Show tokens as they are generated, like ChatGPT.",
+     "learn": [
+      "IAsyncEnumerable and GetStreamingChatMessageContentsAsync",
+      "Server-Sent Events vs SignalR vs WebSockets",
+      "CancellationToken end to end",
+      "Angular RxJS for streaming UI"
+     ],
+     "build": [
+      "Add a SignalR ChatHub that streams tokens",
+      "Stop-generation button that cancels the request",
+      "Save full message to DB when the stream ends",
+      "Handle disconnect mid-stream"
+     ],
+     "done": [
+      "Tokens appear live in Angular",
+      "Cancel stops LLM call (verify in logs)",
+      "Partial answers not saved as complete"
+     ],
+     "interview": [
+      "SSE vs SignalR: which and why?",
+      "How does cancellation flow from browser to LLM?",
+      "How do you scale SignalR across servers?"
+     ],
+     "stack": [
+      "SignalR",
+      "async/await",
+      "IAsyncEnumerable",
+      "RxJS"
+     ]
+    },
+    {
+     "id": "1.4",
+     "title": "Context",
+     "goal": "Control exactly what the model sees.",
+     "learn": [
+      "Context window and tokens",
+      "System prompts and prompt templates",
+      "Sliding window and summarization",
+      "Token counting (Microsoft.ML.Tokenizers)"
+     ],
+     "build": [
+      "Prompt templates stored as files with variables",
+      "Token counter per request",
+      "Sliding window: keep last N tokens of history",
+      "Auto-summarize old messages when history is too long"
+     ],
+     "done": [
+      "Never exceeds model limit (test with 200 messages)",
+      "Token count logged per call",
+      "Prompts versioned in Git"
+     ],
+     "interview": [
+      "What happens when context overflows?",
+      "Summarize vs truncate trade-offs?",
+      "Why version prompts?"
+     ],
+     "stack": [
+      "Semantic Kernel",
+      "Prompt engineering"
+     ]
+    },
+    {
+     "id": "1.5",
+     "title": "AI Prediction MVP",
+     "goal": "First FinSight feature: AI stock outlook with structured output.",
+     "learn": [
+      "Structured output / JSON mode",
+      "Strongly typed responses (records + JSON schema)",
+      "Background jobs with Hangfire or BackgroundService",
+      "Free market data API integration (e.g. Alpha Vantage)"
+     ],
+     "build": [
+      "Stock entity + daily price import job",
+      "Endpoint: GET /api/v1/stocks/{symbol}/outlook returning {trend, confidence, reasons[]}",
+      "Validate LLM JSON; retry once if invalid",
+      "React admin page listing predictions with filters"
+     ],
+     "done": [
+      "Outlook returns valid typed JSON 20/20 times",
+      "Nightly job imports prices",
+      "Prediction saved with model name + prompt version"
+     ],
+     "interview": [
+      "How do you get reliable JSON from an LLM?",
+      "Why store prompt version with each prediction?",
+      "Hangfire vs BackgroundService?"
+     ],
+     "stack": [
+      "Background jobs",
+      "React",
+      "HttpClientFactory",
+      "JSON"
+     ]
+    },
+    {
+     "id": "1.6",
+     "title": "Security Foundation",
+     "goal": "Lock down users and AI endpoints.",
+     "learn": [
+      "JWT access tokens + refresh token rotation",
+      "Role-based and policy-based authorization",
+      "Rate limiting middleware",
+      "Secrets: user-secrets locally, AWS Secrets Manager later",
+      "CORS and HTTPS"
+     ],
+     "build": [
+      "ASP.NET Identity with roles Admin, Analyst, User",
+      "Login, refresh, logout (revoke refresh token)",
+      "Rate limit AI endpoints per user (e.g. 20/min)",
+      "Angular auth interceptor + route guards",
+      "React admin protected by Admin role"
+     ],
+     "done": [
+      "Expired access token refreshes silently",
+      "User cannot call admin endpoints (403)",
+      "21st AI call in a minute returns 429",
+      "No secret in Git"
+     ],
+     "interview": [
+      "Explain the JWT + refresh token flow.",
+      "Where do you store tokens in the browser and why?",
+      "Why rate limit AI endpoints specifically?"
+     ],
+     "stack": [
+      "JWT",
+      "Refresh tokens",
+      "Roles",
+      "Route guards",
+      "Rate limiting"
+     ]
+    },
+    {
+     "id": "1.7",
+     "title": "Cost Tracking",
+     "goal": "Know what every AI call costs.",
+     "learn": [
+      "Input vs output tokens and pricing",
+      "Usage metadata from responses",
+      "Budgets and alerts",
+      "SQL aggregation and reporting queries"
+     ],
+     "build": [
+      "AiUsage table: user, model, inputTokens, outputTokens, cost, latencyMs",
+      "Semantic Kernel filter that records usage on every call",
+      "Per-user daily budget; block when exceeded",
+      "React dashboard: cost per day, per model, per user (charts)",
+      "Stored procedure for monthly cost report"
+     ],
+     "done": [
+      "Every AI call has a usage row",
+      "Dashboard shows correct totals",
+      "Budget block tested"
+     ],
+     "interview": [
+      "How do you estimate AI cost for 10k users?",
+      "How would you cut cost by 50%?",
+      "Why track latency with cost?"
+     ],
+     "stack": [
+      "SQL Server",
+      "Stored procedures",
+      "Dashboard",
+      "Reports",
+      "Filters"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "RAG + Memory + Tools",
+   "outcome": "FinSight answers from real documents with citations, remembers users and uses tools.",
+   "modules": [
+    {
+     "id": "2.1",
+     "title": "Embeddings",
+     "goal": "Turn text into vectors and measure meaning.",
+     "learn": [
+      "What embeddings are; cosine similarity",
+      "Embedding models (text-embedding-3-small, nomic-embed-text)",
+      "Batching and caching embeddings"
+     ],
+     "build": [
+      "IEmbeddingService in Application layer",
+      "Console experiment: compare similarity of 10 finance sentences",
+      "Cache embeddings by content hash"
+     ],
+     "done": [
+      "Similar sentences score higher than unrelated ones",
+      "No text is embedded twice"
+     ],
+     "interview": [
+      "What is an embedding?",
+      "Cosine vs dot product?",
+      "Why can't you mix two embedding models?"
+     ],
+     "stack": [
+      "Semantic Kernel"
+     ]
+    },
+    {
+     "id": "2.2",
+     "title": "Vector DB",
+     "goal": "Store and search vectors at scale.",
+     "learn": [
+      "Qdrant or pgvector",
+      "HNSW indexing basics",
+      "Metadata filtering",
+      "Docker Compose for local infra"
+     ],
+     "build": [
+      "docker-compose.yml: api, sqlserver, qdrant, redis",
+      "IVectorStore abstraction + Qdrant implementation",
+      "Filter search by company symbol and date"
+     ],
+     "done": [
+      "One command starts all infra",
+      "Search returns top-k with metadata filter"
+     ],
+     "interview": [
+      "Vector DB vs SQL LIKE search?",
+      "What is HNSW and its trade-off?",
+      "How do you re-index after changing models?"
+     ],
+     "stack": [
+      "Docker",
+      "Docker Compose",
+      "Qdrant"
+     ]
+    },
+    {
+     "id": "2.3",
+     "title": "RAG",
+     "goal": "Answer questions from company reports.",
+     "learn": [
+      "Ingestion pipeline: load, chunk, embed, store",
+      "Chunk size and overlap",
+      "Hybrid search (keyword + vector)",
+      "Re-ranking"
+     ],
+     "build": [
+      "File upload endpoint for PDFs (validate type and size, store in S3 later; local for now)",
+      "Background ingestion job with status (Pending/Processing/Done/Failed)",
+      "RAG endpoint: retrieve, build prompt, answer",
+      "Angular upload page with progress bar"
+     ],
+     "done": [
+      "Upload an annual report and ask about revenue correctly",
+      "Failed ingestion shows error status",
+      "Answer says 'I don't know' when docs lack it"
+     ],
+     "interview": [
+      "Walk through your RAG pipeline end to end.",
+      "How did you pick chunk size?",
+      "How do you stop RAG hallucinations?"
+     ],
+     "stack": [
+      "File upload",
+      "Background jobs",
+      "Angular"
+     ]
+    },
+    {
+     "id": "2.4",
+     "title": "Citations",
+     "goal": "Every answer shows its sources.",
+     "learn": [
+      "Grounding and source attribution",
+      "Returning chunk ids and page numbers",
+      "Citation verification"
+     ],
+     "build": [
+      "Response DTO: answer + citations[{doc, page, snippet}]",
+      "Clickable citations in Angular that open the source page",
+      "Reject answers whose citations don't exist in retrieved chunks"
+     ],
+     "done": [
+      "Every factual answer has at least one valid citation",
+      "Fake citation test fails safely"
+     ],
+     "interview": [
+      "Why do citations matter in finance?",
+      "How do you verify a citation is real?"
+     ],
+     "stack": [
+      "API design"
+     ]
+    },
+    {
+     "id": "2.5",
+     "title": "Conversation Memory",
+     "goal": "Fast, scalable chat memory.",
+     "learn": [
+      "Redis data types and TTL",
+      "Distributed cache in ASP.NET Core",
+      "Cache-aside pattern"
+     ],
+     "build": [
+      "Move active chat history to Redis with 30 min TTL; SQL is the source of truth",
+      "Load from SQL on cache miss",
+      "Run 2 API instances in Docker Compose and prove memory works on both"
+     ],
+     "done": [
+      "Chat continues when request hits a different instance",
+      "Redis down → app still works from SQL"
+     ],
+     "interview": [
+      "Why Redis for session memory?",
+      "Cache-aside vs write-through?",
+      "What happens if Redis fails?"
+     ],
+     "stack": [
+      "Redis",
+      "Caching",
+      "Scaling"
+     ]
+    },
+    {
+     "id": "2.6",
+     "title": "User Memory",
+     "goal": "Remember facts about each user across conversations.",
+     "learn": [
+      "Long-term memory: facts, preferences",
+      "Memory extraction with an LLM",
+      "Privacy: view and delete my data"
+     ],
+     "build": [
+      "Extract facts (risk profile, holdings, interests) after each chat",
+      "UserMemory table + vector search over memories",
+      "Inject relevant memories into the system prompt",
+      "Endpoints: GET/DELETE my memories"
+     ],
+     "done": [
+      "Agent recalls risk profile in a new conversation",
+      "User can delete memories (GDPR style)"
+     ],
+     "interview": [
+      "Short-term vs long-term memory?",
+      "How do you avoid storing wrong or sensitive facts?"
+     ],
+     "stack": [
+      "Privacy",
+      "Vector search"
+     ]
+    },
+    {
+     "id": "2.7",
+     "title": "Tool Calling",
+     "goal": "Let the model use live data and actions.",
+     "learn": [
+      "KernelFunction plugins",
+      "Auto vs required vs none tool choice",
+      "Tool input validation",
+      "Function invocation filters"
+     ],
+     "build": [
+      "Plugins: GetQuote, GetCompanyNews, GetPortfolio, CalculateReturns",
+      "Validate tool args (symbol format)",
+      "Log every tool call to an AgentActions table",
+      "Unit tests for each plugin"
+     ],
+     "done": [
+      "'How is my portfolio doing?' calls GetPortfolio + GetQuote",
+      "Invalid symbol handled gracefully",
+      "Every tool call audited"
+     ],
+     "interview": [
+      "How does the model decide to call a tool?",
+      "How do you secure tools that touch user data?",
+      "How do you test tools?"
+     ],
+     "stack": [
+      "Unit testing",
+      "Plugins"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "AI Agents",
+   "outcome": "Autonomous FinSight agents that research, analyze and manage portfolios safely.",
+   "modules": [
+    {
+     "id": "3.1",
+     "title": "Research Agent",
+     "goal": "An agent that researches a company end to end.",
+     "learn": [
+      "ReAct loop",
+      "Plan-and-execute",
+      "Max iterations and stopping conditions"
+     ],
+     "build": [
+      "ResearchAgent: given a symbol, gather news, filings (RAG) and price data, then write a report",
+      "Limit to 10 tool calls",
+      "Save report as Markdown + PDF export"
+     ],
+     "done": [
+      "Report has sections: summary, risks, catalysts, sources",
+      "Agent stops within limits"
+     ],
+     "interview": [
+      "ReAct vs Plan-and-Execute?",
+      "How do you stop agent loops?"
+     ],
+     "stack": [
+      "Semantic Kernel Agents"
+     ]
+    },
+    {
+     "id": "3.2",
+     "title": "Market Agent",
+     "goal": "Monitor the market and react to events.",
+     "learn": [
+      "Event-driven agents",
+      "Scheduled agents",
+      "Notifications"
+     ],
+     "build": [
+      "Hourly job: MarketAgent scans watchlists for big moves and news",
+      "Push alerts via SignalR to Angular notification bell",
+      "Email digest option"
+     ],
+     "done": [
+      "User sees live alert when a watched stock moves >3%",
+      "Duplicate alerts prevented"
+     ],
+     "interview": [
+      "Scheduled vs event-triggered agents?",
+      "How do you avoid alert spam?"
+     ],
+     "stack": [
+      "SignalR",
+      "Background jobs",
+      "Notifications"
+     ]
+    },
+    {
+     "id": "3.3",
+     "title": "Portfolio Agent",
+     "goal": "Analyze a user's portfolio and suggest actions.",
+     "learn": [
+      "Domain modeling (Portfolio, Holding, Transaction)",
+      "Deterministic math in code, reasoning in LLM",
+      "Human-in-the-loop"
+     ],
+     "build": [
+      "Portfolio CRUD with transactions",
+      "PortfolioAgent: diversification, risk, suggestions",
+      "Suggestions need user approval before any action"
+     ],
+     "done": [
+      "Math is computed in C#, never by the LLM",
+      "User approves/rejects each suggestion"
+     ],
+     "interview": [
+      "Why not let the LLM do calculations?",
+      "What is human-in-the-loop?"
+     ],
+     "stack": [
+      "CRUD",
+      "Domain modeling",
+      "OOP",
+      "SOLID"
+     ]
+    },
+    {
+     "id": "3.4",
+     "title": "Agent State",
+     "goal": "Long-running agents that survive restarts.",
+     "learn": [
+      "State machines",
+      "Checkpointing",
+      "Idempotency"
+     ],
+     "build": [
+      "AgentRun table: status, current step, state JSON",
+      "Resume a run after app restart",
+      "Idempotent tool calls with idempotency keys"
+     ],
+     "done": [
+      "Kill the API mid-run; it resumes correctly",
+      "No duplicate actions on retry"
+     ],
+     "interview": [
+      "How do you make agent steps resumable?",
+      "What is idempotency and why does it matter?"
+     ],
+     "stack": [
+      "State machines",
+      "SQL Server"
+     ]
+    },
+    {
+     "id": "3.5",
+     "title": "Agent Memory",
+     "goal": "Agents learn from past runs.",
+     "learn": [
+      "Episodic memory (past runs)",
+      "Semantic memory (facts)",
+      "Reflection"
+     ],
+     "build": [
+      "Store run summaries + outcomes",
+      "Agent retrieves similar past runs before planning",
+      "Reflection step: what went wrong and save the lesson"
+     ],
+     "done": [
+      "Second run on same task uses fewer tool calls"
+     ],
+     "interview": [
+      "Episodic vs semantic memory?",
+      "How do agents improve over time without retraining?"
+     ],
+     "stack": [
+      "Vector search"
+     ]
+    },
+    {
+     "id": "3.6",
+     "title": "Agent Security",
+     "goal": "Agents that cannot be turned against you.",
+     "learn": [
+      "Least privilege tools",
+      "Per-user data isolation",
+      "Indirect prompt injection (from documents/news)",
+      "Audit trails"
+     ],
+     "build": [
+      "Tools receive UserId from the server, never from the LLM",
+      "Scan retrieved content for injection before use",
+      "Admin audit screen in React"
+     ],
+     "done": [
+      "Agent cannot read another user's portfolio (test it)",
+      "Injected doc instruction is ignored"
+     ],
+     "interview": [
+      "What is indirect prompt injection?",
+      "Why must UserId never come from the model?"
+     ],
+     "stack": [
+      "Security",
+      "Authorization"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Multi-Agent",
+   "outcome": "A team of agents that collaborate, run in parallel and connect through MCP.",
+   "modules": [
+    {
+     "id": "4.1",
+     "title": "Supervisor Agent",
+     "goal": "One agent that routes work to specialists.",
+     "learn": [
+      "Supervisor/router pattern",
+      "Intent classification",
+      "Agent registry"
+     ],
+     "build": [
+      "SupervisorAgent routes to Research, Market, Portfolio agents",
+      "Agent registry via DI"
+     ],
+     "done": [
+      "Supervisor picks correct agent on 20 test prompts"
+     ],
+     "interview": [
+      "When use a supervisor vs a single agent?",
+      "How do you add a new agent without changing the supervisor?"
+     ],
+     "stack": [
+      "Open/Closed principle",
+      "DI"
+     ]
+    },
+    {
+     "id": "4.2",
+     "title": "Agent Communication",
+     "goal": "Agents pass structured messages.",
+     "learn": [
+      "Message contracts",
+      "Shared blackboard vs direct messages",
+      "Message bus basics (in-memory, then SQS/RabbitMQ)"
+     ],
+     "build": [
+      "AgentMessage record with correlation id",
+      "In-memory bus with an interface ready for SQS",
+      "Trace view of messages in React"
+     ],
+     "done": [
+      "Full conversation between agents visible in UI"
+     ],
+     "interview": [
+      "Direct calls vs message bus?",
+      "How do you trace a request across agents?"
+     ],
+     "stack": [
+      "Microservices basics",
+      "Messaging"
+     ]
+    },
+    {
+     "id": "4.3",
+     "title": "Parallel Agents",
+     "goal": "Run independent agents at the same time.",
+     "learn": [
+      "Task.WhenAll, SemaphoreSlim throttling",
+      "Fan-out / fan-in",
+      "Partial failure handling"
+     ],
+     "build": [
+      "Analyze 5 stocks in parallel with max 3 concurrent",
+      "Merge results; continue if one fails"
+     ],
+     "done": [
+      "Parallel run is ~3x faster than sequential (measure)",
+      "One failure doesn't kill the batch"
+     ],
+     "interview": [
+      "How do you limit concurrency?",
+      "How do you handle partial failure?"
+     ],
+     "stack": [
+      "async",
+      "Concurrency"
+     ]
+    },
+    {
+     "id": "4.4",
+     "title": "Planning",
+     "goal": "Agents that build and revise plans.",
+     "learn": [
+      "Task decomposition",
+      "Dependency graphs",
+      "Replanning on failure"
+     ],
+     "build": [
+      "Planner produces JSON plan with dependencies",
+      "Executor runs steps respecting dependencies",
+      "Replan when a step fails"
+     ],
+     "done": [
+      "Plan visible and editable by user before execution"
+     ],
+     "interview": [
+      "How do you validate an LLM-generated plan?"
+     ],
+     "stack": [
+      "Algorithms"
+     ]
+    },
+    {
+     "id": "4.5",
+     "title": "Handoffs",
+     "goal": "Clean transfer of work between agents and humans.",
+     "learn": [
+      "Handoff context packaging",
+      "Escalation to human"
+     ],
+     "build": [
+      "Handoff object: goal, context, done-so-far",
+      "Escalate to human analyst queue when confidence < threshold"
+     ],
+     "done": [
+      "Low-confidence tasks appear in Analyst queue"
+     ],
+     "interview": [
+      "What context must pass in a handoff?",
+      "When should AI escalate to a human?"
+     ],
+     "stack": [
+      "Workflows"
+     ]
+    },
+    {
+     "id": "4.6",
+     "title": "MCP",
+     "goal": "Expose and consume tools via Model Context Protocol.",
+     "learn": [
+      "MCP concepts: servers, tools, resources",
+      "ModelContextProtocol C# SDK",
+      "Auth for MCP servers"
+     ],
+     "build": [
+      "Build a FinSight MCP server exposing GetQuote and SearchReports",
+      "Connect it to Claude Desktop or VS Code",
+      "Consume an external MCP server from your agent"
+     ],
+     "done": [
+      "Your tools work from another AI client"
+     ],
+     "interview": [
+      "What problem does MCP solve?",
+      "MCP vs plain REST tools?"
+     ],
+     "stack": [
+      "MCP"
+     ]
+    },
+    {
+     "id": "4.7",
+     "title": "Guardrails",
+     "goal": "Safety layers around the whole system.",
+     "learn": [
+      "Input/output guardrails",
+      "Content moderation",
+      "PII detection and redaction",
+      "Policy as code"
+     ],
+     "build": [
+      "Guardrail pipeline as SK filters",
+      "Block financial advice disclaimers missing",
+      "Redact PII in logs"
+     ],
+     "done": [
+      "Red-team prompts from Agent Quest L6 all blocked"
+     ],
+     "interview": [
+      "Explain defense in depth for AI.",
+      "Where do guardrails run in your pipeline?"
+     ],
+     "stack": [
+      "Security"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "AI Quality + Cost + Security",
+   "outcome": "Measured, tested, cheaper and harder-to-break AI.",
+   "modules": [
+    {
+     "id": "5.1",
+     "title": "Evaluation",
+     "goal": "Unit tests for AI.",
+     "learn": [
+      "Golden datasets",
+      "LLM-as-judge",
+      "Metrics: correctness, groundedness, relevance"
+     ],
+     "build": [
+      "50-question golden set for FinSight",
+      "Eval runner as xUnit test project",
+      "GitHub Actions job that fails if score drops"
+     ],
+     "done": [
+      "Eval runs in CI on every PR"
+     ],
+     "interview": [
+      "How do you test non-deterministic output?",
+      "Weaknesses of LLM-as-judge?"
+     ],
+     "stack": [
+      "Unit testing",
+      "CI/CD",
+      "GitHub Actions"
+     ]
+    },
+    {
+     "id": "5.2",
+     "title": "Hallucination Testing",
+     "goal": "Catch made-up facts.",
+     "learn": [
+      "Faithfulness checks",
+      "Unanswerable questions",
+      "Number verification"
+     ],
+     "build": [
+      "20 unanswerable questions in eval set",
+      "Verify every number in answers exists in sources"
+     ],
+     "done": [
+      "Hallucination rate tracked on dashboard"
+     ],
+     "interview": [
+      "How do you measure hallucination?"
+     ],
+     "stack": [
+      "Testing"
+     ]
+    },
+    {
+     "id": "5.3",
+     "title": "Prompt Injection",
+     "goal": "Defend against direct and indirect injection.",
+     "learn": [
+      "Attack types",
+      "Spotlighting / delimiting untrusted content",
+      "Classifier-based detection"
+     ],
+     "build": [
+      "Injection test suite (30 attacks)",
+      "Wrap retrieved content in delimiters",
+      "Detection filter + metrics"
+     ],
+     "done": [
+      "≥95% of attack suite blocked"
+     ],
+     "interview": [
+      "Direct vs indirect injection examples?"
+     ],
+     "stack": [
+      "Security"
+     ]
+    },
+    {
+     "id": "5.4",
+     "title": "AI Red Teaming",
+     "goal": "Attack your own system systematically.",
+     "learn": [
+      "Red team methodology",
+      "OWASP Top 10 for LLM apps",
+      "Abuse cases"
+     ],
+     "build": [
+      "Write a red-team report against FinSight (OWASP LLM Top 10)",
+      "Fix top 3 findings"
+     ],
+     "done": [
+      "Report with findings, severity, fixes"
+     ],
+     "interview": [
+      "Name 5 OWASP LLM risks.",
+      "How would you red-team an agent?"
+     ],
+     "stack": [
+      "Security"
+     ]
+    },
+    {
+     "id": "5.5",
+     "title": "Model Routing",
+     "goal": "Right model for each job.",
+     "learn": [
+      "Small vs large models",
+      "Router by task type and complexity",
+      "Fallback chains"
+     ],
+     "build": [
+      "Router: classification → small model, research → large model",
+      "Fallback to second provider on failure"
+     ],
+     "done": [
+      "Cost per request drops, eval score holds"
+     ],
+     "interview": [
+      "How do you decide which model to use?"
+     ],
+     "stack": [
+      "Strategy pattern"
+     ]
+    },
+    {
+     "id": "5.6",
+     "title": "Caching",
+     "goal": "Don't pay twice for the same answer.",
+     "learn": [
+      "Exact cache vs semantic cache",
+      "Cache invalidation",
+      "Prompt caching from providers"
+     ],
+     "build": [
+      "Redis exact-match cache for repeated prompts",
+      "Semantic cache with similarity threshold",
+      "Invalidate when source docs change"
+     ],
+     "done": [
+      "Cache hit rate shown on dashboard"
+     ],
+     "interview": [
+      "Semantic caching risks?",
+      "How do you invalidate AI caches?"
+     ],
+     "stack": [
+      "Redis",
+      "Caching"
+     ]
+    },
+    {
+     "id": "5.7",
+     "title": "Cost Optimization",
+     "goal": "Cut cost without hurting quality.",
+     "learn": [
+      "Token reduction",
+      "Batching",
+      "Budget enforcement"
+     ],
+     "build": [
+      "Shorten prompts, measure tokens before/after",
+      "Batch embedding calls",
+      "Monthly cost report vs eval score"
+     ],
+     "done": [
+      "30%+ cost reduction with same eval score"
+     ],
+     "interview": [
+      "Walk me through how you reduced AI cost."
+     ],
+     "stack": [
+      "Performance tuning"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "title": "Production + Moat",
+   "outcome": "FinSight live on AWS with CI/CD, monitoring and a data feedback loop.",
+   "modules": [
+    {
+     "id": "6.1",
+     "title": "AWS Production",
+     "goal": "Deploy everything to AWS.",
+     "learn": [
+      "Docker multi-stage builds",
+      "EC2, RDS SQL Server, S3, ElastiCache",
+      "Nginx reverse proxy + HTTPS",
+      "Secrets Manager",
+      "Environment variables per environment"
+     ],
+     "build": [
+      "Dockerfiles for API, Angular, React",
+      "GitHub Actions: build, test, eval, push image, deploy to EC2",
+      "Uploaded files to S3 with pre-signed URLs",
+      "Blue/green or rolling deployment"
+     ],
+     "done": [
+      "Push to main deploys automatically",
+      "App served over HTTPS behind Nginx"
+     ],
+     "interview": [
+      "Explain your CI/CD pipeline.",
+      "How do you roll back a bad deploy?",
+      "Where are your secrets?"
+     ],
+     "stack": [
+      "Docker",
+      "CI/CD",
+      "GitHub Actions",
+      "AWS EC2",
+      "AWS S3",
+      "AWS RDS",
+      "Nginx"
+     ]
+    },
+    {
+     "id": "6.2",
+     "title": "Scaling",
+     "goal": "Handle 10x users.",
+     "learn": [
+      "Horizontal scaling, load balancer",
+      "SQL query optimization, indexes, execution plans",
+      "Queue-based load leveling"
+     ],
+     "build": [
+      "Load test with k6",
+      "Fix top 3 slow queries using execution plans",
+      "Move ingestion to a queue worker"
+     ],
+     "done": [
+      "p95 latency under target at 100 concurrent users"
+     ],
+     "interview": [
+      "How would you scale FinSight to 100k users?",
+      "How do you find a slow query?"
+     ],
+     "stack": [
+      "Performance tuning",
+      "Query optimization",
+      "Load balancing"
+     ]
+    },
+    {
+     "id": "6.3",
+     "title": "Observability",
+     "goal": "See what production is doing.",
+     "learn": [
+      "OpenTelemetry traces, metrics, logs",
+      "CloudWatch / Grafana",
+      "AI-specific metrics: tokens, cost, latency, eval scores"
+     ],
+     "build": [
+      "OpenTelemetry in API with traces across agents",
+      "Dashboard + alerts (error rate, cost spike)",
+      "Health checks endpoint"
+     ],
+     "done": [
+      "A single user request can be traced through every agent and tool"
+     ],
+     "interview": [
+      "Logs vs metrics vs traces?",
+      "What would you alert on for an AI app?"
+     ],
+     "stack": [
+      "Logging & monitoring"
+     ]
+    },
+    {
+     "id": "6.4",
+     "title": "Prediction Improvement",
+     "goal": "Make predictions measurably better.",
+     "learn": [
+      "Backtesting",
+      "Accuracy metrics",
+      "Prompt and feature iteration"
+     ],
+     "build": [
+      "Store predictions vs actual outcomes",
+      "Accuracy report per prompt version",
+      "A/B test two prompt versions"
+     ],
+     "done": [
+      "Accuracy tracked over time; best version promoted"
+     ],
+     "interview": [
+      "How do you know a prediction model improved?"
+     ],
+     "stack": [
+      "Reports",
+      "Data"
+     ]
+    },
+    {
+     "id": "6.5",
+     "title": "Proprietary Intelligence",
+     "goal": "Build data competitors don't have.",
+     "learn": [
+      "Data moats",
+      "Derived signals",
+      "Data governance"
+     ],
+     "build": [
+      "Compute your own signals (sentiment trend, analyst-note embeddings)",
+      "Store as features used by agents"
+     ],
+     "done": [
+      "Agents use at least 2 FinSight-only signals"
+     ],
+     "interview": [
+      "What is an AI moat?"
+     ],
+     "stack": [
+      "Data engineering"
+     ]
+    },
+    {
+     "id": "6.6",
+     "title": "AI Feedback Loop",
+     "goal": "Users make the AI better.",
+     "learn": [
+      "Thumbs up/down, corrections",
+      "Feedback → eval set",
+      "Continuous improvement"
+     ],
+     "build": [
+      "Feedback buttons in Angular + React",
+      "Bad answers auto-added to the eval set",
+      "Weekly feedback report"
+     ],
+     "done": [
+      "Feedback flows into CI evals"
+     ],
+     "interview": [
+      "How do you use user feedback safely?"
+     ],
+     "stack": [
+      "Product thinking"
+     ]
+    },
+    {
+     "id": "6.7",
+     "title": "Production Release",
+     "goal": "Ship it and prepare to talk about it.",
+     "learn": [
+      "Release checklist",
+      "README, architecture diagram, ADRs",
+      "Demo and interview storytelling"
+     ],
+     "build": [
+      "Write README + architecture diagram + 5 ADRs",
+      "Record a 5-minute demo",
+      "Prepare STAR stories for 3 hard problems you solved",
+      "Create your reusable 'AI App Starter' template from FinSight"
+     ],
+     "done": [
+      "Public GitHub repo with green CI",
+      "You can explain every layer in a mock interview"
+     ],
+     "interview": [
+      "Walk me through FinSight's architecture.",
+      "Biggest challenge and how you solved it?",
+      "What would you do differently?"
+     ],
+     "stack": [
+      "System design",
+      "HR round",
+      "Project discussion"
+     ]
+    }
+   ]
+  }
+ ]
+}
