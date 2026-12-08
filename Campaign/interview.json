@@ -1,0 +1,601 @@
+{
+ "questions": [
+  {
+   "id": "q1",
+   "category": "LLM Fundamentals",
+   "level": "Easy",
+   "question": "What is an LLM and how does it generate text?",
+   "answer": "A Large Language Model is a transformer neural network trained on huge text corpora to predict the next token. At inference it repeatedly predicts a probability distribution over tokens, samples one (controlled by temperature/top-p), appends it, and repeats until a stop condition.",
+   "followUp": "What does temperature change?"
+  },
+  {
+   "id": "q2",
+   "category": "LLM Fundamentals",
+   "level": "Easy",
+   "question": "What is a token and why does it matter?",
+   "answer": "A token is a chunk of text (about 3/4 of an English word). Models have context limits measured in tokens, and pricing is per input/output token, so tokens drive both capacity and cost.",
+   "followUp": "How do you count tokens in .NET?"
+  },
+  {
+   "id": "q3",
+   "category": "LLM Fundamentals",
+   "level": "Easy",
+   "question": "What is a context window?",
+   "answer": "The maximum tokens (prompt + history + retrieved data + output) the model can consider in one request. Anything outside it is invisible to the model, so you trim, summarize or retrieve selectively.",
+   "followUp": ""
+  },
+  {
+   "id": "q4",
+   "category": "LLM Fundamentals",
+   "level": "Medium",
+   "question": "Temperature vs top-p?",
+   "answer": "Temperature scales the probability distribution (low = deterministic, high = creative). Top-p samples only from the smallest set of tokens whose cumulative probability is p. For agents and structured output use low temperature (0-0.3).",
+   "followUp": ""
+  },
+  {
+   "id": "q5",
+   "category": "LLM Fundamentals",
+   "level": "Medium",
+   "question": "Prompt engineering vs RAG vs fine-tuning — when to use each?",
+   "answer": "Prompting first: cheapest, fastest. RAG when the model needs private or fresh knowledge and citations. Fine-tuning to change behaviour/format/style consistently or cut prompt size — not for adding facts that change often.",
+   "followUp": "Why is RAG usually preferred for company knowledge?"
+  },
+  {
+   "id": "q6",
+   "category": "LLM Fundamentals",
+   "level": "Medium",
+   "question": "How do you get reliable structured (JSON) output?",
+   "answer": "Use the provider's structured output / JSON schema mode, define a typed schema (C# record), low temperature, validate with deserialization + validation rules, and retry once with the error message on failure.",
+   "followUp": ""
+  },
+  {
+   "id": "q7",
+   "category": "LLM Fundamentals",
+   "level": "Easy",
+   "question": "What causes hallucinations?",
+   "answer": "The model optimizes for plausible text, not truth. Missing knowledge, ambiguous prompts, and long contexts make it fill gaps. Mitigate with grounding (RAG), citations, 'say I don't know' instructions, verification and evals.",
+   "followUp": ""
+  },
+  {
+   "id": "q8",
+   "category": "Tools & Function Calling",
+   "level": "Easy",
+   "question": "What is function/tool calling?",
+   "answer": "The model is given tool schemas (name, description, parameters). Instead of text it can return a structured request to call a tool. Your code executes it, returns the result, and the model continues. The model never executes code itself.",
+   "followUp": "Who actually runs the function?"
+  },
+  {
+   "id": "q9",
+   "category": "Tools & Function Calling",
+   "level": "Medium",
+   "question": "How does the model decide which tool to call?",
+   "answer": "From the tool name, description and parameter descriptions matched against the user's intent and conversation. That's why clear, specific descriptions and few, well-scoped tools improve accuracy.",
+   "followUp": ""
+  },
+  {
+   "id": "q10",
+   "category": "Tools & Function Calling",
+   "level": "Medium",
+   "question": "How do you secure tool calls?",
+   "answer": "Least-privilege tool sets per agent, validate every argument server-side, take identity (UserId) from the auth context never from the model, require human approval for destructive actions, rate-limit, and audit-log every call.",
+   "followUp": ""
+  },
+  {
+   "id": "q11",
+   "category": "Tools & Function Calling",
+   "level": "Medium",
+   "question": "Auto vs required vs none tool choice?",
+   "answer": "Auto: model decides. Required: must call a tool (good for extraction or forcing a step). None: tools listed but not callable (good for final summarization).",
+   "followUp": ""
+  },
+  {
+   "id": "q12",
+   "category": "Tools & Function Calling",
+   "level": "Hard",
+   "question": "How do you handle a tool that fails or times out?",
+   "answer": "Wrap with timeouts and retries (Polly) for transient errors, return a clear error message to the model so it can adapt, cap retries, and fall back or escalate. Make tools idempotent so retries don't duplicate side effects.",
+   "followUp": ""
+  },
+  {
+   "id": "q13",
+   "category": "Tools & Function Calling",
+   "level": "Medium",
+   "question": "What is MCP (Model Context Protocol)?",
+   "answer": "An open standard for exposing tools, resources and prompts to AI clients via a common protocol. Write a tool server once and any MCP client (Claude, IDEs, your agents) can use it — like USB for AI tools.",
+   "followUp": "MCP vs REST?"
+  },
+  {
+   "id": "q14",
+   "category": "RAG",
+   "level": "Easy",
+   "question": "Explain RAG end to end.",
+   "answer": "Ingestion: load docs → chunk → embed → store vectors + metadata. Query: embed question → similarity search (often hybrid) → optional re-rank → put top chunks in the prompt → LLM answers grounded in them with citations.",
+   "followUp": ""
+  },
+  {
+   "id": "q15",
+   "category": "RAG",
+   "level": "Easy",
+   "question": "What is an embedding?",
+   "answer": "A dense vector representing the meaning of text so semantically similar texts are close in vector space (measured by cosine similarity).",
+   "followUp": ""
+  },
+  {
+   "id": "q16",
+   "category": "RAG",
+   "level": "Medium",
+   "question": "How do you choose chunk size and overlap?",
+   "answer": "Balance: small chunks = precise but lose context; large = more context but noisy and costly. Typical 300-800 tokens, 10-20% overlap, split on structure (headings/paragraphs). Tune with retrieval evals.",
+   "followUp": ""
+  },
+  {
+   "id": "q17",
+   "category": "RAG",
+   "level": "Medium",
+   "question": "Keyword vs vector vs hybrid search?",
+   "answer": "Keyword (BM25) excels at exact terms/IDs; vector at meaning/synonyms. Hybrid combines both (e.g. reciprocal rank fusion) and usually wins in production.",
+   "followUp": ""
+  },
+  {
+   "id": "q18",
+   "category": "RAG",
+   "level": "Hard",
+   "question": "What is re-ranking and why use it?",
+   "answer": "Retrieve many candidates cheaply (top 50), then a cross-encoder or LLM scores each against the query and keeps the best few. Improves precision and reduces irrelevant context.",
+   "followUp": ""
+  },
+  {
+   "id": "q19",
+   "category": "RAG",
+   "level": "Hard",
+   "question": "Your RAG gives wrong answers. How do you debug?",
+   "answer": "Separate retrieval from generation: check if the right chunk was retrieved (retrieval recall). If not → chunking, embeddings, hybrid search, metadata filters. If yes but answer wrong → prompt, context order, too much noise, model choice. Measure with an eval set.",
+   "followUp": ""
+  },
+  {
+   "id": "q20",
+   "category": "RAG",
+   "level": "Medium",
+   "question": "How do you keep a RAG index up to date?",
+   "answer": "Track document versions/hashes, re-ingest changed docs via background jobs or events, delete stale vectors, and invalidate related caches.",
+   "followUp": ""
+  },
+  {
+   "id": "q21",
+   "category": "RAG",
+   "level": "Hard",
+   "question": "How do you handle access control in RAG?",
+   "answer": "Store ACL metadata (tenant, user, role) on each chunk and filter in the vector query using the authenticated user's identity — never rely on the LLM to hide data.",
+   "followUp": ""
+  },
+  {
+   "id": "q22",
+   "category": "Memory",
+   "level": "Easy",
+   "question": "Why are LLMs stateless and how do agents remember?",
+   "answer": "Each API call is independent. Memory is built by the app: resend conversation history (short-term) and retrieve stored facts/summaries (long-term).",
+   "followUp": ""
+  },
+  {
+   "id": "q23",
+   "category": "Memory",
+   "level": "Medium",
+   "question": "Short-term vs long-term memory?",
+   "answer": "Short-term: current conversation in the context window (Redis/session). Long-term: persisted facts, preferences, past episodes in a DB/vector store, retrieved when relevant.",
+   "followUp": ""
+  },
+  {
+   "id": "q24",
+   "category": "Memory",
+   "level": "Medium",
+   "question": "How do you handle conversations longer than the context window?",
+   "answer": "Sliding window of recent turns, summarize older turns into a running summary, and retrieve relevant older messages via vector search.",
+   "followUp": ""
+  },
+  {
+   "id": "q25",
+   "category": "Memory",
+   "level": "Hard",
+   "question": "Where do you store memory for an API scaled to many instances?",
+   "answer": "In a shared store: Redis for hot session memory with TTL, SQL as source of truth, vector DB for semantic recall. Never in-process memory, since requests hit different instances.",
+   "followUp": ""
+  },
+  {
+   "id": "q26",
+   "category": "Memory",
+   "level": "Medium",
+   "question": "Episodic vs semantic vs procedural memory?",
+   "answer": "Episodic: past experiences/runs. Semantic: facts about the user/world. Procedural: learned how-to (instructions, playbooks, prompts).",
+   "followUp": ""
+  },
+  {
+   "id": "q27",
+   "category": "Agents & Planning",
+   "level": "Easy",
+   "question": "Chatbot vs AI agent — difference?",
+   "answer": "A chatbot responds with text. An agent pursues a goal: it plans, uses tools to act, observes results, and iterates with some autonomy.",
+   "followUp": ""
+  },
+  {
+   "id": "q28",
+   "category": "Agents & Planning",
+   "level": "Medium",
+   "question": "Explain the ReAct pattern.",
+   "answer": "Reason + Act loop: the model thinks about what to do, calls a tool, observes the result, and repeats until it can answer. Interleaves reasoning with actions.",
+   "followUp": ""
+  },
+  {
+   "id": "q29",
+   "category": "Agents & Planning",
+   "level": "Medium",
+   "question": "ReAct vs Plan-and-Execute?",
+   "answer": "ReAct decides step by step (flexible, more LLM calls). Plan-and-Execute creates a full plan first, then executes (more predictable, cheaper, can replan on failure).",
+   "followUp": ""
+  },
+  {
+   "id": "q30",
+   "category": "Agents & Planning",
+   "level": "Medium",
+   "question": "How do you stop an agent looping forever?",
+   "answer": "Max iterations/tool calls, time and token budgets, loop detection (same call repeated), clear stop criteria, and escalation to a human.",
+   "followUp": ""
+  },
+  {
+   "id": "q31",
+   "category": "Agents & Planning",
+   "level": "Hard",
+   "question": "How do you make long-running agents reliable?",
+   "answer": "Persist state after each step (checkpointing), make steps idempotent, resume after crashes, use durable workflows (queues, state machines), and log every transition.",
+   "followUp": ""
+  },
+  {
+   "id": "q32",
+   "category": "Agents & Planning",
+   "level": "Medium",
+   "question": "What is human-in-the-loop?",
+   "answer": "The agent pauses for human approval or input at risky or low-confidence points (payments, deletes, sending emails) before continuing.",
+   "followUp": ""
+  },
+  {
+   "id": "q33",
+   "category": "Agents & Planning",
+   "level": "Medium",
+   "question": "What is reflection in agents?",
+   "answer": "The agent (or a critic) reviews its own output, identifies errors and revises — improving quality at extra cost and latency.",
+   "followUp": ""
+  },
+  {
+   "id": "q34",
+   "category": "Agents & Planning",
+   "level": "Hard",
+   "question": "When should you NOT use an agent?",
+   "answer": "When the workflow is fixed and deterministic — a normal pipeline or a single LLM call is cheaper, faster, more testable. Use agents only where dynamic decisions are needed.",
+   "followUp": ""
+  },
+  {
+   "id": "q35",
+   "category": "Multi-Agent",
+   "level": "Medium",
+   "question": "When is multi-agent better than one agent?",
+   "answer": "When tasks need distinct expertise, separate tool permissions, parallelism, or the single prompt/tool list gets too big. Downside: more cost, latency, complexity.",
+   "followUp": ""
+  },
+  {
+   "id": "q36",
+   "category": "Multi-Agent",
+   "level": "Medium",
+   "question": "Name multi-agent orchestration patterns.",
+   "answer": "Sequential pipeline, supervisor/router, hierarchical, group chat, parallel fan-out/fan-in, and handoff.",
+   "followUp": ""
+  },
+  {
+   "id": "q37",
+   "category": "Multi-Agent",
+   "level": "Hard",
+   "question": "How do agents communicate?",
+   "answer": "Through structured messages (contracts with correlation IDs) — direct calls, a shared state/blackboard, or a message bus (SQS/RabbitMQ) for decoupling and scale.",
+   "followUp": ""
+  },
+  {
+   "id": "q38",
+   "category": "Multi-Agent",
+   "level": "Hard",
+   "question": "How do you prevent agents arguing in infinite loops?",
+   "answer": "Max rounds, a supervisor that decides termination, explicit acceptance criteria, and escalation when not converging.",
+   "followUp": ""
+  },
+  {
+   "id": "q39",
+   "category": "Multi-Agent",
+   "level": "Medium",
+   "question": "What context must pass during a handoff?",
+   "answer": "Goal, what's been done, relevant data/results, constraints, and user identity — compact, structured, and not the entire raw history.",
+   "followUp": ""
+  },
+  {
+   "id": "q40",
+   "category": "Security & Guardrails",
+   "level": "Easy",
+   "question": "What is prompt injection?",
+   "answer": "Malicious input that overrides the system's instructions. Direct: user types it. Indirect: hidden in content the agent reads (web pages, documents, emails).",
+   "followUp": ""
+  },
+  {
+   "id": "q41",
+   "category": "Security & Guardrails",
+   "level": "Medium",
+   "question": "Why isn't the system prompt enough for security?",
+   "answer": "The model can be manipulated; instructions are suggestions, not enforcement. Real security lives in code: authorization, tool permissions, validation, output filters.",
+   "followUp": ""
+  },
+  {
+   "id": "q42",
+   "category": "Security & Guardrails",
+   "level": "Hard",
+   "question": "How do you defend an agent against indirect prompt injection?",
+   "answer": "Treat retrieved content as untrusted data (delimit/spotlight it), least-privilege tools, require approval for sensitive actions, detection classifiers, and never let content control identity or permissions.",
+   "followUp": ""
+  },
+  {
+   "id": "q43",
+   "category": "Security & Guardrails",
+   "level": "Medium",
+   "question": "Name some OWASP Top 10 for LLM risks.",
+   "answer": "Prompt injection, sensitive information disclosure, supply chain, data/model poisoning, improper output handling, excessive agency, system prompt leakage, vector/embedding weaknesses, misinformation, unbounded consumption.",
+   "followUp": ""
+  },
+  {
+   "id": "q44",
+   "category": "Security & Guardrails",
+   "level": "Medium",
+   "question": "What is excessive agency?",
+   "answer": "Giving an agent more tools, permissions or autonomy than needed, so a mistake or attack causes real damage. Fix with least privilege and approvals.",
+   "followUp": ""
+  },
+  {
+   "id": "q45",
+   "category": "Security & Guardrails",
+   "level": "Medium",
+   "question": "How do you prevent PII/secret leakage?",
+   "answer": "Don't put secrets in prompts, redact PII before sending to the model and in logs, output filters, per-user data isolation, and provider data-retention settings.",
+   "followUp": ""
+  },
+  {
+   "id": "q46",
+   "category": "Evaluation & Quality",
+   "level": "Medium",
+   "question": "How do you test a non-deterministic AI system?",
+   "answer": "Golden datasets with expected answers, automated scoring (exact match, rules, LLM-as-judge), low temperature, multiple runs, and thresholds in CI — plus human review samples.",
+   "followUp": ""
+  },
+  {
+   "id": "q47",
+   "category": "Evaluation & Quality",
+   "level": "Medium",
+   "question": "What is LLM-as-judge and its weaknesses?",
+   "answer": "A model grades outputs against criteria. Weaknesses: bias toward verbose answers or its own style, inconsistency, cost. Mitigate with clear rubrics, reference answers, and calibration against human labels.",
+   "followUp": ""
+  },
+  {
+   "id": "q48",
+   "category": "Evaluation & Quality",
+   "level": "Medium",
+   "question": "What metrics do you track for RAG?",
+   "answer": "Retrieval: recall@k, precision, MRR. Generation: faithfulness/groundedness, answer relevance, correctness, citation accuracy.",
+   "followUp": ""
+  },
+  {
+   "id": "q49",
+   "category": "Evaluation & Quality",
+   "level": "Hard",
+   "question": "How would you put evals into CI/CD?",
+   "answer": "Run the eval suite on every PR that changes prompts, models or retrieval; fail the build if scores drop below thresholds; publish results; track trends over time.",
+   "followUp": ""
+  },
+  {
+   "id": "q50",
+   "category": "Evaluation & Quality",
+   "level": "Medium",
+   "question": "How do you measure agent performance?",
+   "answer": "Task success rate, steps/tool calls per task, cost, latency, error/escalation rate, and safety violations.",
+   "followUp": ""
+  },
+  {
+   "id": "q51",
+   "category": "Cost & Performance",
+   "level": "Medium",
+   "question": "How do you reduce LLM cost?",
+   "answer": "Model routing (small model for easy tasks), shorter prompts, caching (exact/semantic/provider prompt caching), batching, limiting output tokens, and fewer agent steps.",
+   "followUp": ""
+  },
+  {
+   "id": "q52",
+   "category": "Cost & Performance",
+   "level": "Medium",
+   "question": "Exact cache vs semantic cache?",
+   "answer": "Exact: same prompt hash → cached answer (safe). Semantic: similar meaning above a threshold → cached answer (more hits, risk of wrong reuse). Invalidate when source data changes.",
+   "followUp": ""
+  },
+  {
+   "id": "q53",
+   "category": "Cost & Performance",
+   "level": "Medium",
+   "question": "What is model routing?",
+   "answer": "Choosing the model per request based on task type/complexity/cost — e.g. classify with a small model, reason with a large one, with fallbacks on failure.",
+   "followUp": ""
+  },
+  {
+   "id": "q54",
+   "category": "Cost & Performance",
+   "level": "Medium",
+   "question": "How do you reduce latency?",
+   "answer": "Streaming, parallel tool/agent calls, smaller models, caching, fewer round trips, and shorter context.",
+   "followUp": ""
+  },
+  {
+   "id": "q55",
+   "category": "Production & Observability",
+   "level": "Medium",
+   "question": "What do you monitor for an AI app in production?",
+   "answer": "Latency (p50/p95), error rate, tokens and cost per user/feature, tool-call failures, guardrail triggers, eval/feedback scores, and model drift.",
+   "followUp": ""
+  },
+  {
+   "id": "q56",
+   "category": "Production & Observability",
+   "level": "Medium",
+   "question": "How do you trace a request across agents and tools?",
+   "answer": "OpenTelemetry with a trace/correlation ID propagated through every agent, LLM call and tool, visualized in a tracing backend.",
+   "followUp": ""
+  },
+  {
+   "id": "q57",
+   "category": "Production & Observability",
+   "level": "Hard",
+   "question": "How do you safely roll out a new prompt or model?",
+   "answer": "Version prompts, run offline evals, then canary/A-B test on a slice of traffic, monitor metrics, and roll back quickly via config.",
+   "followUp": ""
+  },
+  {
+   "id": "q58",
+   "category": "Production & Observability",
+   "level": "Medium",
+   "question": "How do you handle LLM provider outages and rate limits?",
+   "answer": "Retries with backoff, circuit breaker, fallback provider/model, queueing, and graceful degradation messages.",
+   "followUp": ""
+  },
+  {
+   "id": "q59",
+   "category": ".NET / Semantic Kernel",
+   "level": "Easy",
+   "question": "What is Semantic Kernel?",
+   "answer": "Microsoft's open-source SDK for building AI apps and agents in .NET: connectors to LLMs, plugins (tools), filters, memory/vector store abstractions, and an agent framework.",
+   "followUp": ""
+  },
+  {
+   "id": "q60",
+   "category": ".NET / Semantic Kernel",
+   "level": "Medium",
+   "question": "How do you create a tool in Semantic Kernel?",
+   "answer": "A C# class with methods marked [KernelFunction] and [Description]; register with kernel.Plugins.AddFromType/AddFromObject; enable FunctionChoiceBehavior.Auto().",
+   "followUp": ""
+  },
+  {
+   "id": "q61",
+   "category": ".NET / Semantic Kernel",
+   "level": "Medium",
+   "question": "What are Semantic Kernel filters used for?",
+   "answer": "Middleware around function calls and prompts: logging, auditing, approvals, blocking dangerous tools, PII redaction, cost tracking.",
+   "followUp": ""
+  },
+  {
+   "id": "q62",
+   "category": ".NET / Semantic Kernel",
+   "level": "Medium",
+   "question": "How do you stream LLM responses in ASP.NET Core?",
+   "answer": "Use GetStreamingChatMessageContentsAsync returning IAsyncEnumerable and push chunks through SignalR or Server-Sent Events, passing CancellationToken.",
+   "followUp": ""
+  },
+  {
+   "id": "q63",
+   "category": ".NET / Semantic Kernel",
+   "level": "Medium",
+   "question": "Microsoft.Extensions.AI vs Semantic Kernel?",
+   "answer": "Microsoft.Extensions.AI gives base abstractions (IChatClient, IEmbeddingGenerator) with DI-friendly middleware; Semantic Kernel builds higher-level features (plugins, agents, orchestration) on top.",
+   "followUp": ""
+  },
+  {
+   "id": "q64",
+   "category": "System Design",
+   "level": "Hard",
+   "question": "Design a customer-support AI agent for 1M users.",
+   "answer": "API gateway + auth → chat service (stateless, streaming via SignalR) → orchestrator agent with tools (orders, refunds with approval) → RAG over help docs (hybrid search, ACL filters) → Redis session memory + SQL history → guardrails (input/output, PII) → model routing + caching → queues for async work → observability (OTel, cost dashboards) → evals in CI and feedback loop. Scale horizontally, rate-limit per user, fallback models.",
+   "followUp": ""
+  },
+  {
+   "id": "q65",
+   "category": "System Design",
+   "level": "Hard",
+   "question": "Design an enterprise document Q&A (RAG) system.",
+   "answer": "Upload → S3 → event → ingestion workers (parse, chunk, embed) → vector DB with tenant/ACL metadata → query service: auth, rewrite query, hybrid search, re-rank, generate with citations → cache → evals for retrieval and faithfulness → monitoring. Discuss re-indexing, multi-tenancy, cost.",
+   "followUp": ""
+  },
+  {
+   "id": "q66",
+   "category": "System Design",
+   "level": "Hard",
+   "question": "Design a multi-agent research assistant.",
+   "answer": "Supervisor plans → parallel research agents (web, internal RAG, data) with limited tools → aggregator/writer → critic for fact-check → human review. Persist state per run, budgets on steps/cost, traces, and a report store.",
+   "followUp": ""
+  },
+  {
+   "id": "q67",
+   "category": "System Design",
+   "level": "Hard",
+   "question": "How would you scale an LLM app from 1k to 100k users?",
+   "answer": "Stateless horizontal API, shared Redis/SQL, queue long tasks, provider rate-limit management with multiple keys/providers, aggressive caching, model routing, connection pooling, and cost/latency monitoring with autoscaling.",
+   "followUp": ""
+  },
+  {
+   "id": "q68",
+   "category": "Behavioral & Project",
+   "level": "Medium",
+   "question": "Walk me through an AI project you built.",
+   "answer": "Use structure: problem → users → architecture (diagram) → your role → key decisions and trade-offs → hardest problem and fix → measurable results (accuracy, cost, latency) → what you'd improve. Use FinSight as your example.",
+   "followUp": ""
+  },
+  {
+   "id": "q69",
+   "category": "Behavioral & Project",
+   "level": "Medium",
+   "question": "Tell me about a time an AI feature failed in testing.",
+   "answer": "STAR: Situation (e.g. RAG hallucinated numbers), Task, Action (added citations + number verification + eval set), Result (hallucination rate down X%).",
+   "followUp": ""
+  },
+  {
+   "id": "q70",
+   "category": "Behavioral & Project",
+   "level": "Easy",
+   "question": "Why do you want to work on agentic AI?",
+   "answer": "Connect your .NET background to building reliable AI systems: you bring production engineering (security, scaling, testing) that most AI demos lack.",
+   "followUp": ""
+  }
+ ],
+ "coding": [
+  {
+   "title": "Tool-calling agent",
+   "time": "45 min",
+   "task": "Build an ASP.NET Core endpoint where an agent answers 'What's the weather and should I carry an umbrella?' using a GetWeather(city) tool. Validate input, log tool calls, handle tool failure."
+  },
+  {
+   "title": "Mini RAG",
+   "time": "60 min",
+   "task": "Given 10 text files, chunk them, embed (or use keyword scoring), and build an /ask endpoint returning answer + citations. Return 'I don't know' when nothing relevant."
+  },
+  {
+   "title": "Chat with memory",
+   "time": "45 min",
+   "task": "Build a chat API that keeps per-session history in IDistributedCache, trims to the last 10 messages, and supports reset."
+  },
+  {
+   "title": "Rate-limited AI API",
+   "time": "30 min",
+   "task": "Add per-user rate limiting (10 req/min) and token budget tracking to an AI endpoint. Return 429 with Retry-After."
+  },
+  {
+   "title": "Structured extraction",
+   "time": "30 min",
+   "task": "Extract {name, email, company, intent} from free-text emails into a C# record. Validate and retry on invalid JSON."
+  },
+  {
+   "title": "Two-agent review loop",
+   "time": "60 min",
+   "task": "Writer agent drafts, Reviewer agent approves or rejects with feedback, max 3 rounds. Return full transcript."
+  },
+  {
+   "title": "Guardrail filter",
+   "time": "30 min",
+   "task": "Write a Semantic Kernel IFunctionInvocationFilter that blocks a 'DeleteUser' tool unless the user has the Admin role, and logs every attempt."
+  }
+ ]
+}

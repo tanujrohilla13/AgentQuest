@@ -1,0 +1,184 @@
+[
+  {
+    "ContainingType": "AgentQuest.Controllers.CampaignController",
+    "Method": "Curriculum",
+    "RelativePath": "api/campaign",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.CampaignController",
+    "Method": "Check",
+    "RelativePath": "api/campaign/modules/{moduleId}/check",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "moduleId",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "req",
+        "Type": "AgentQuest.Controllers.CheckRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.CampaignController",
+    "Method": "Notes",
+    "RelativePath": "api/campaign/modules/{moduleId}/notes",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "moduleId",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "req",
+        "Type": "AgentQuest.Controllers.NotesRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.CampaignController",
+    "Method": "Next",
+    "RelativePath": "api/campaign/next",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.CampaignController",
+    "Method": "Progress",
+    "RelativePath": "api/campaign/progress",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.GameController",
+    "Method": "Levels",
+    "RelativePath": "api/game/levels",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.GameController",
+    "Method": "Play",
+    "RelativePath": "api/game/play",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "req",
+        "Type": "AgentQuest.Controllers.PlayRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.GameController",
+    "Method": "Progress",
+    "RelativePath": "api/game/progress/{sessionId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "sessionId",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.GameController",
+    "Method": "Reset",
+    "RelativePath": "api/game/reset",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "req",
+        "Type": "AgentQuest.Controllers.ResetRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.InterviewController",
+    "Method": "All",
+    "RelativePath": "api/interview",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.InterviewController",
+    "Method": "Evaluate",
+    "RelativePath": "api/interview/evaluate",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "req",
+        "Type": "AgentQuest.Controllers.EvaluateRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.InterviewController",
+    "Method": "Progress",
+    "RelativePath": "api/interview/progress",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AgentQuest.Controllers.InterviewController",
+    "Method": "Rate",
+    "RelativePath": "api/interview/rate",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "req",
+        "Type": "AgentQuest.Controllers.RateRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]
