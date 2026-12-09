@@ -1,0 +1,1234 @@
+{
+ "tracks": [
+  {
+   "id": "csharp",
+   "title": "C#",
+   "icon": "🟣",
+   "intro": "The language under everything you build. Interviewers test OOP, types, async and LINQ heavily.",
+   "lessons": [
+    {
+     "title": "Value vs reference types",
+     "explain": "Value types (int, struct, record struct) hold data directly and are copied on assignment. Reference types (class, string, arrays) hold a reference to the heap; copying shares the object. string is a reference type but immutable.",
+     "code": "struct Point { public int X; }\nclass Box { public int X; }\n\nvar p1 = new Point { X = 1 }; var p2 = p1; p2.X = 9;   // p1.X is still 1\nvar b1 = new Box { X = 1 };   var b2 = b1; b2.X = 9;   // b1.X is now 9",
+     "task": "Write a console app showing the difference with struct vs class, and explain boxing with object o = 5;",
+     "qa": [
+      {
+       "q": "Value type vs reference type?",
+       "a": "Value types store data inline and copy on assignment; reference types store a reference to a heap object, so copies share it."
+      },
+      {
+       "q": "What is boxing?",
+       "a": "Wrapping a value type in an object on the heap (object o = 5). Unboxing casts it back. It costs allocation, so avoid it in hot paths."
+      }
+     ]
+    },
+    {
+     "title": "OOP pillars",
+     "explain": "Encapsulation hides state behind methods. Inheritance reuses base behaviour. Polymorphism lets one call behave differently per type (virtual/override, interfaces). Abstraction exposes what, not how (abstract classes, interfaces).",
+     "code": "public abstract class Payment {\n    public abstract decimal Fee(decimal amount);\n}\npublic class Upi : Payment  { public override decimal Fee(decimal a) => 0; }\npublic class Card : Payment { public override decimal Fee(decimal a) => a * 0.02m; }\n\nPayment p = new Card();\nConsole.WriteLine(p.Fee(1000)); // 20 — polymorphism",
+     "task": "Model Shape → Circle, Rectangle with an abstract Area(). Store them in a List<Shape> and print each area.",
+     "qa": [
+      {
+       "q": "Abstract class vs interface?",
+       "a": "Abstract class: shared state and code, single inheritance. Interface: a contract, multiple allowed, can have default methods since C# 8. Use interfaces for capabilities and DI."
+      },
+      {
+       "q": "Overloading vs overriding?",
+       "a": "Overloading: same name, different parameters, decided at compile time. Overriding: subclass replaces a virtual method, decided at runtime."
+      }
+     ]
+    },
+    {
+     "title": "SOLID",
+     "explain": "S: one reason to change. O: extend without modifying. L: subtypes must be usable as the base. I: small focused interfaces. D: depend on abstractions, inject them.",
+     "code": "// D + O: add new notifiers without touching OrderService\npublic interface INotifier { Task SendAsync(string msg); }\npublic class EmailNotifier : INotifier { /* ... */ }\npublic class SmsNotifier : INotifier { /* ... */ }\n\npublic class OrderService(IEnumerable<INotifier> notifiers) {\n    public async Task PlaceAsync() {\n        foreach (var n in notifiers) await n.SendAsync(\"Order placed\");\n    }\n}",
+     "task": "Refactor a 'God class' ReportService (loads data, formats PDF, emails it) into 3 classes using SOLID.",
+     "qa": [
+      {
+       "q": "Explain SOLID with a real example from your project.",
+       "a": "Use a concrete case: e.g. split a service that did validation, saving and emailing (SRP); injected INotifier implementations (OCP + DIP)."
+      },
+      {
+       "q": "What breaks Liskov?",
+       "a": "A subtype that throws or changes behaviour the base promised, e.g. Square inheriting Rectangle where setting width also changes height."
+      }
+     ]
+    },
+    {
+     "title": "Collections & LINQ",
+     "explain": "List, Dictionary, HashSet cover most needs. LINQ queries collections declaratively. IEnumerable runs in memory; IQueryable builds SQL for EF Core. Execution is deferred until you enumerate.",
+     "code": "var top = orders\n    .Where(o => o.Status == \"Paid\")\n    .GroupBy(o => o.CustomerId)\n    .Select(g => new { Customer = g.Key, Total = g.Sum(o => o.Amount) })\n    .OrderByDescending(x => x.Total)\n    .Take(5)\n    .ToList();",
+     "task": "Given a list of employees, use LINQ to find the 2nd highest salary per department.",
+     "qa": [
+      {
+       "q": "IEnumerable vs IQueryable?",
+       "a": "IEnumerable filters in memory after loading data. IQueryable builds an expression tree translated to SQL, so filtering happens in the database."
+      },
+      {
+       "q": "What is deferred execution?",
+       "a": "A LINQ query runs only when enumerated (foreach, ToList). Enumerating twice runs it twice."
+      }
+     ]
+    },
+    {
+     "title": "async / await",
+     "explain": "async frees the thread while waiting for I/O, so a server handles more requests. Always await, return Task, pass CancellationToken, and never use .Result or .Wait() (deadlocks, thread starvation).",
+     "code": "public async Task<User?> GetAsync(int id, CancellationToken ct)\n{\n    var user  = await _db.Users.FindAsync([id], ct);\n    var posts = _api.GetPostsAsync(id, ct);   // start\n    var likes = _api.GetLikesAsync(id, ct);   // in parallel\n    await Task.WhenAll(posts, likes);\n    return user;\n}",
+     "task": "Call 3 fake APIs (Task.Delay 1s each) sequentially, then with Task.WhenAll, and time both.",
+     "qa": [
+      {
+       "q": "Does async make code faster?",
+       "a": "Not a single call. It improves scalability by freeing threads during I/O waits. For CPU work use Task.Run or parallelism."
+      },
+      {
+       "q": "Why avoid async void?",
+       "a": "Exceptions can't be caught by the caller and it can't be awaited. Only use it for event handlers."
+      }
+     ]
+    },
+    {
+     "title": "Generics, delegates, events",
+     "explain": "Generics give type-safe reusable code (List<T>, Repository<T>). Delegates are type-safe method references; Func/Action are built-in ones; lambdas create them. Events are delegates others can subscribe to.",
+     "code": "public interface IRepository<T> where T : class {\n    Task<T?> GetAsync(int id);\n    Task AddAsync(T entity);\n}\nFunc<int, int, int> add = (a, b) => a + b;\nAction<string> log = Console.WriteLine;",
+     "task": "Build a generic Result<T> type (Success/Failure + error message) and use it in a service.",
+     "qa": [
+      {
+       "q": "What are generic constraints?",
+       "a": "where T : class / struct / new() / SomeBase / ISomething limit which types can be used, so you can call members safely."
+      },
+      {
+       "q": "Func vs Action vs Predicate?",
+       "a": "Func returns a value, Action returns void, Predicate<T> returns bool."
+      }
+     ]
+    },
+    {
+     "title": "Exceptions & records",
+     "explain": "Throw for exceptional cases, catch where you can handle them, use finally/using to clean up. Records are immutable data types with value equality, ideal for DTOs.",
+     "code": "public record CreateUserDto(string Name, string Email);\n\nvar a = new CreateUserDto(\"Tanuj\", \"t@x.com\");\nvar b = a with { Email = \"new@x.com\" };   // non-destructive copy\nConsole.WriteLine(a == new CreateUserDto(\"Tanuj\", \"t@x.com\")); // True",
+     "task": "Create a custom NotFoundException and map it to HTTP 404 in a middleware later (.NET track).",
+     "qa": [
+      {
+       "q": "throw vs throw ex?",
+       "a": "throw keeps the original stack trace; throw ex resets it. Always use throw."
+      },
+      {
+       "q": "Record vs class?",
+       "a": "Records have value-based equality, built-in immutability and with-expressions. Classes have reference equality."
+      }
+     ]
+    },
+    {
+     "title": "Memory & IDisposable",
+     "explain": "The GC frees managed memory in generations (0, 1, 2). Unmanaged resources (files, connections) need Dispose(), usually via using. Avoid holding big objects in statics.",
+     "code": "await using var conn = new SqlConnection(cs);\nawait conn.OpenAsync();\n// conn is disposed automatically at the end of scope",
+     "task": "Write a class wrapping a FileStream that implements IDisposable correctly.",
+     "qa": [
+      {
+       "q": "How does garbage collection work?",
+       "a": "Objects start in Gen 0; survivors move to Gen 1 and 2. Gen 0 collections are frequent and cheap. Large objects (>85KB) go to the LOH."
+      },
+      {
+       "q": "Dispose vs Finalize?",
+       "a": "Dispose is called deterministically (using). A finalizer is a GC-run safety net, slower and non-deterministic."
+      }
+     ]
+    },
+    {
+     "title": "Design patterns you'll be asked",
+     "explain": "Know when, not just how. Strategy: swap algorithms (payment methods). Factory: create the right implementation. Decorator: add behaviour around an interface (caching, logging, retry) without changing it. Mediator: decouple senders from handlers (MediatR). Singleton: prefer DI singletons over static.",
+     "code": "// Decorator: add caching without touching ProductService\npublic class CachedProductService(IProductService inner, IMemoryCache cache) : IProductService {\n    public Task<Product?> GetAsync(int id) =>\n        cache.GetOrCreateAsync($\"p:{id}\", _ => inner.GetAsync(id));\n}\n// DI: builder.Services.AddScoped<ProductService>();\n//     builder.Services.AddScoped<IProductService>(sp =>\n//         new CachedProductService(sp.GetRequiredService<ProductService>(), sp.GetRequiredService<IMemoryCache>()));",
+     "task": "Implement payment processing with Strategy (UPI, Card, Wallet) selected by a Factory, plus a logging Decorator.",
+     "qa": [
+      {
+       "q": "Which design patterns have you used in real projects?",
+       "a": "Give 2-3 concrete ones: e.g. Strategy for payment providers, Decorator for caching/retries, Mediator via MediatR for CQRS. Explain the problem each solved."
+      },
+      {
+       "q": "Decorator vs inheritance?",
+       "a": "Decorator wraps an object at runtime through the same interface and can be stacked; inheritance fixes behaviour at compile time and leads to class explosion."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Thread safety & concurrency",
+     "explain": "Shared mutable state + multiple threads = race conditions. Use lock for short critical sections, SemaphoreSlim for async code, Interlocked for counters, and Concurrent collections. Best option: avoid shared state.",
+     "code": "private readonly SemaphoreSlim _gate = new(1, 1);\npublic async Task<Token> GetTokenAsync() {\n    if (_token is { IsValid: true }) return _token;\n    await _gate.WaitAsync();\n    try {\n        if (_token is { IsValid: true }) return _token;   // double-check\n        return _token = await RefreshAsync();\n    } finally { _gate.Release(); }\n}",
+     "task": "Write a token cache that refreshes only once even when 100 requests arrive at the same time; prove it with a test.",
+     "qa": [
+      {
+       "q": "Why can't you use lock with await?",
+       "a": "lock can't contain await because the continuation may run on a different thread. Use SemaphoreSlim.WaitAsync instead."
+      },
+      {
+       "q": "How do you find a race condition?",
+       "a": "Reproduce under load, look for shared mutable state, add logging with thread ids, and fix with immutability, locks or concurrent collections."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Async internals & pitfalls",
+     "explain": "The compiler turns async methods into a state machine. ConfigureAwait(false) skips resuming on the captured context (matters in libraries, not ASP.NET Core). ValueTask avoids allocations for often-synchronous results. Sync-over-async causes thread pool starvation.",
+     "code": "// Thread-pool starvation: every request blocks a thread\nvar data = _client.GetStringAsync(url).Result;   // ❌\n\n// Streaming results with IAsyncEnumerable\npublic async IAsyncEnumerable<Order> StreamAsync([EnumeratorCancellation] CancellationToken ct) {\n    await foreach (var o in _db.Orders.AsAsyncEnumerable().WithCancellation(ct))\n        yield return o;\n}",
+     "task": "Load-test an endpoint using .Result vs await and compare throughput and thread count.",
+     "qa": [
+      {
+       "q": "What is thread pool starvation?",
+       "a": "Threads are blocked waiting on async work (.Result/.Wait), so the pool can't serve new requests and latency spikes. Fix: async all the way."
+      },
+      {
+       "q": "When would you use ValueTask?",
+       "a": "Hot paths that usually complete synchronously (e.g. cache hits) to avoid allocating a Task. Don't await it twice."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "High-performance C#",
+     "explain": "Measure with BenchmarkDotNet before optimizing. Reduce allocations: Span<T>/Memory<T> for slicing without copying, ArrayPool for buffers, StringBuilder, avoid LINQ in hot loops, use struct where it fits.",
+     "code": "ReadOnlySpan<char> line = \"2024-05-01,INV-77,1500\";\nvar date   = line[..10];                 // no new string allocated\nvar amount = decimal.Parse(line[(line.LastIndexOf(',') + 1)..]);\n\n[MemoryDiagnoser]\npublic class ParseBench { [Benchmark] public decimal Span() => /* ... */ 0; }",
+     "task": "Benchmark parsing a 100k-line CSV with string.Split vs Span and report allocations.",
+     "qa": [
+      {
+       "q": "What is Span<T>?",
+       "a": "A stack-only view over contiguous memory (arrays, strings, stack memory) that lets you slice without copying or allocating."
+      },
+      {
+       "q": "How do you find a memory leak in .NET?",
+       "a": "Monitor with dotnet-counters, take dumps with dotnet-dump/gcdump, compare heaps, and look for objects rooted by statics, events or caches."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Reflection, attributes & source generators",
+     "explain": "Reflection inspects types at runtime (used by DI, serializers, ORMs) but is slow. Attributes add metadata. Source generators create code at compile time, giving reflection-like features with no runtime cost (System.Text.Json, regex, logging).",
+     "code": "public partial class Log {\n    [LoggerMessage(Level = LogLevel.Information, Message = \"Order {OrderId} placed by {UserId}\")]\n    public static partial void OrderPlaced(ILogger logger, int orderId, string userId);\n}",
+     "task": "Write a custom [Audit] attribute and middleware that logs calls to endpoints marked with it.",
+     "qa": [
+      {
+       "q": "Why is reflection slow and how do you avoid it?",
+       "a": "It resolves metadata at runtime and prevents inlining. Cache results, use compiled expressions, or use source generators."
+      },
+      {
+       "q": "What are source generators?",
+       "a": "Compile-time code generators that produce C# from your code, removing runtime reflection costs."
+      }
+     ],
+     "senior": true
+    }
+   ]
+  },
+  {
+   "id": "dotnet",
+   "title": "ASP.NET Core",
+   "icon": "🔷",
+   "intro": "How web APIs really work in .NET: pipeline, DI, EF Core, auth and production patterns.",
+   "lessons": [
+    {
+     "title": "Request pipeline & middleware",
+     "explain": "Each request flows through middleware in the order registered in Program.cs. Each can act before and after calling next(). Order matters: exception handling first, then routing, auth, endpoints.",
+     "code": "app.UseExceptionHandler(\"/error\");\napp.UseHttpsRedirection();\napp.UseAuthentication();\napp.UseAuthorization();\n\napp.Use(async (ctx, next) => {\n    var sw = Stopwatch.StartNew();\n    await next();\n    logger.LogInformation(\"{Path} took {Ms}ms\", ctx.Request.Path, sw.ElapsedMilliseconds);\n});\napp.MapControllers();",
+     "task": "Write a CorrelationId middleware that reads or creates an X-Correlation-Id header and adds it to the response.",
+     "qa": [
+      {
+       "q": "What is middleware?",
+       "a": "A component in the request pipeline that can handle a request, call the next one, and process the response."
+      },
+      {
+       "q": "Why does middleware order matter?",
+       "a": "Each runs in sequence: e.g. UseAuthentication must run before UseAuthorization, and exception handling must be first to catch everything."
+      }
+     ]
+    },
+    {
+     "title": "Dependency Injection & lifetimes",
+     "explain": "Register services in the container and receive them via constructors. Transient: new every time. Scoped: one per request (DbContext). Singleton: one for the app. Never inject a scoped service into a singleton.",
+     "code": "builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();\nbuilder.Services.AddScoped<IOrderService, OrderService>();\nbuilder.Services.AddSingleton<IClock, SystemClock>();",
+     "task": "Register a service with each lifetime, log a Guid in each, call the API twice and explain the output.",
+     "qa": [
+      {
+       "q": "Transient vs scoped vs singleton?",
+       "a": "Transient: new instance per injection. Scoped: one per HTTP request. Singleton: one for the whole app lifetime."
+      },
+      {
+       "q": "What is a captive dependency?",
+       "a": "A shorter-lived service (scoped) held by a longer-lived one (singleton), so it lives too long — e.g. a DbContext shared across requests."
+      }
+     ]
+    },
+    {
+     "title": "Controllers, routing & validation",
+     "explain": "Controllers group endpoints; attributes map routes and verbs. [ApiController] auto-validates models and returns 400. Return proper status codes with ActionResult<T>.",
+     "code": "[ApiController, Route(\"api/v1/[controller]\")]\npublic class ProductsController(IProductService svc) : ControllerBase\n{\n    [HttpGet(\"{id:int}\")]\n    public async Task<ActionResult<ProductDto>> Get(int id) =>\n        await svc.GetAsync(id) is { } p ? Ok(p) : NotFound();\n\n    [HttpPost]\n    public async Task<IActionResult> Create(CreateProductDto dto) {\n        var id = await svc.CreateAsync(dto);\n        return CreatedAtAction(nameof(Get), new { id }, null);\n    }\n}",
+     "task": "Build Products CRUD with pagination (?page=1&pageSize=10), filtering by name and sorting by price.",
+     "qa": [
+      {
+       "q": "PUT vs PATCH?",
+       "a": "PUT replaces the whole resource; PATCH updates part of it."
+      },
+      {
+       "q": "Which status code for create, validation error, not found?",
+       "a": "201 Created (with Location header), 400 Bad Request, 404 Not Found."
+      }
+     ]
+    },
+    {
+     "title": "EF Core essentials",
+     "explain": "DbContext tracks entities and turns LINQ into SQL. Use migrations for schema changes, AsNoTracking for reads, Include for related data, and project to DTOs with Select to avoid over-fetching.",
+     "code": "var page = await db.Orders\n    .AsNoTracking()\n    .Where(o => o.CustomerId == id)\n    .OrderByDescending(o => o.CreatedAt)\n    .Skip((pageNo - 1) * size).Take(size)\n    .Select(o => new OrderDto(o.Id, o.Total, o.Items.Count))\n    .ToListAsync(ct);",
+     "task": "Add Customer 1-* Order 1-* OrderItem with migrations, seed data, and an endpoint that avoids the N+1 problem.",
+     "qa": [
+      {
+       "q": "What is the N+1 problem?",
+       "a": "Loading a list, then running one extra query per item for related data. Fix with Include or a projection with Select."
+      },
+      {
+       "q": "Why AsNoTracking?",
+       "a": "Read-only queries skip change tracking, using less memory and CPU."
+      }
+     ]
+    },
+    {
+     "title": "Global error handling & logging",
+     "explain": "Catch all exceptions in one place and return ProblemDetails. Use structured logging (Serilog) with correlation IDs; never log secrets or full PII.",
+     "code": "builder.Services.AddProblemDetails();\nbuilder.Services.AddExceptionHandler<GlobalExceptionHandler>();\n\npublic class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log) : IExceptionHandler {\n    public async ValueTask<bool> TryHandleAsync(HttpContext ctx, Exception ex, CancellationToken ct) {\n        log.LogError(ex, \"Unhandled error\");\n        ctx.Response.StatusCode = ex is NotFoundException ? 404 : 500;\n        await ctx.Response.WriteAsJsonAsync(new ProblemDetails { Title = \"Something went wrong\" }, ct);\n        return true;\n    }\n}",
+     "task": "Add Serilog writing JSON logs to console and file, plus the global handler above.",
+     "qa": [
+      {
+       "q": "How do you handle exceptions globally?",
+       "a": "IExceptionHandler or a custom middleware that logs and returns a consistent ProblemDetails response."
+      },
+      {
+       "q": "What is structured logging?",
+       "a": "Logging with named properties ({OrderId}) instead of plain strings, so logs can be searched and filtered."
+      }
+     ]
+    },
+    {
+     "title": "JWT auth & authorization",
+     "explain": "The client logs in, gets a short-lived access token (JWT) plus a refresh token. The API validates the JWT signature on every request. Use roles or policies to authorize.",
+     "code": "builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    .AddJwtBearer(o => o.TokenValidationParameters = new() {\n        ValidateIssuer = true, ValidateAudience = true, ValidateLifetime = true,\n        ValidIssuer = cfg[\"Jwt:Issuer\"], ValidAudience = cfg[\"Jwt:Audience\"],\n        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(cfg[\"Jwt:Key\"]!))\n    });\n\n[Authorize(Roles = \"Admin\")]\n[HttpDelete(\"{id}\")] public IActionResult Delete(int id) => NoContent();",
+     "task": "Implement login, refresh and logout (revoke refresh token in DB) with Admin and User roles.",
+     "qa": [
+      {
+       "q": "Explain the JWT + refresh token flow.",
+       "a": "Login returns a short access token and a long refresh token. When the access token expires, the client sends the refresh token to get a new pair; old refresh tokens are rotated and revoked."
+      },
+      {
+       "q": "Authentication vs authorization?",
+       "a": "Authentication: who you are. Authorization: what you are allowed to do."
+      }
+     ]
+    },
+    {
+     "title": "Caching & performance",
+     "explain": "Use IMemoryCache for a single server, Redis (IDistributedCache) for many. Output caching for whole responses. Measure first; cache reads that are expensive and change rarely.",
+     "code": "var product = await cache.GetOrCreateAsync($\"product:{id}\", async e => {\n    e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10);\n    return await db.Products.FindAsync(id);\n});",
+     "task": "Cache a slow endpoint with Redis, invalidate on update, and compare response times.",
+     "qa": [
+      {
+       "q": "In-memory vs distributed cache?",
+       "a": "In-memory lives in one process (lost on restart, not shared). Distributed (Redis) is shared across instances."
+      },
+      {
+       "q": "How do you invalidate cache?",
+       "a": "Remove or update the key on writes, plus a TTL as a safety net."
+      }
+     ]
+    },
+    {
+     "title": "Background jobs, SignalR, testing",
+     "explain": "BackgroundService runs long-lived tasks; Hangfire adds scheduling and retries. SignalR pushes real-time updates. Test with xUnit + Moq for units and WebApplicationFactory for integration.",
+     "code": "public class CleanupJob(IServiceScopeFactory scopes) : BackgroundService {\n    protected override async Task ExecuteAsync(CancellationToken ct) {\n        while (!ct.IsCancellationRequested) {\n            using var scope = scopes.CreateScope();\n            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();\n            // delete expired tokens...\n            await Task.Delay(TimeSpan.FromHours(1), ct);\n        }\n    }\n}",
+     "task": "Write an integration test that calls POST /api/products and asserts 201 using WebApplicationFactory.",
+     "qa": [
+      {
+       "q": "Why create a scope inside BackgroundService?",
+       "a": "It's a singleton, so it must create a scope to use scoped services like DbContext."
+      },
+      {
+       "q": "Unit vs integration test?",
+       "a": "Unit tests one class with mocked dependencies. Integration tests run the real pipeline (routing, DI, DB) together."
+      }
+     ]
+    },
+    {
+     "title": "Clean Architecture + CQRS in practice",
+     "explain": "Domain (entities, rules) has no dependencies. Application holds use cases (commands/queries via MediatR) and interfaces. Infrastructure implements them (EF Core, email). API is thin. Pipeline behaviours add validation, logging and transactions to every request.",
+     "code": "public record CreateOrderCommand(int CustomerId, List<ItemDto> Items) : IRequest<Result<int>>;\n\npublic class ValidationBehavior<TReq, TRes>(IEnumerable<IValidator<TReq>> validators)\n    : IPipelineBehavior<TReq, TRes> where TReq : notnull {\n    public async Task<TRes> Handle(TReq req, RequestHandlerDelegate<TRes> next, CancellationToken ct) {\n        var failures = validators.Select(v => v.Validate(req)).SelectMany(r => r.Errors).ToList();\n        if (failures.Count > 0) throw new ValidationException(failures);\n        return await next();\n    }\n}",
+     "task": "Set up 4-project Clean Architecture with MediatR, a ValidationBehavior and a LoggingBehavior.",
+     "qa": [
+      {
+       "q": "Explain Clean Architecture and its dependency rule.",
+       "a": "Layers point inward: API → Application → Domain; Infrastructure implements Application interfaces. Business rules never depend on frameworks or databases."
+      },
+      {
+       "q": "When is CQRS overkill?",
+       "a": "Simple CRUD apps with no different read/write needs; it adds files and indirection without benefit."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Resilience: Polly, timeouts, circuit breakers",
+     "explain": "Remote calls fail. Use timeouts, retries with exponential backoff + jitter for transient errors, and circuit breakers to stop hammering a dead service. .NET 8 has AddStandardResilienceHandler built in.",
+     "code": "builder.Services.AddHttpClient<IPaymentClient, PaymentClient>(c =>\n        c.BaseAddress = new Uri(cfg[\"Payments:Url\"]!))\n    .AddStandardResilienceHandler(o => {\n        o.Retry.MaxRetryAttempts = 3;\n        o.CircuitBreaker.FailureRatio = 0.5;\n        o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(5);\n    });",
+     "task": "Call a fake flaky API (fails 50%) and show retries and the circuit opening in logs.",
+     "qa": [
+      {
+       "q": "What is a circuit breaker?",
+       "a": "After too many failures it 'opens' and fails fast for a while, protecting both services, then tries again (half-open)."
+      },
+      {
+       "q": "Is it safe to retry every request?",
+       "a": "No. Only retry idempotent operations or use idempotency keys, or you may charge a customer twice."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "API design at scale",
+     "explain": "Version APIs (URL or header), use cursor pagination for large lists, rate limit per client, support idempotency keys for POSTs, return ProblemDetails, and document with OpenAPI.",
+     "code": "builder.Services.AddRateLimiter(o => o.AddPolicy(\"per-user\", ctx =>\n    RateLimitPartition.GetFixedWindowLimiter(\n        ctx.User.Identity?.Name ?? ctx.Connection.RemoteIpAddress?.ToString() ?? \"anon\",\n        _ => new FixedWindowRateLimiterOptions { PermitLimit = 100, Window = TimeSpan.FromMinutes(1) })));\n\napp.MapPost(\"/orders\", CreateOrder).RequireRateLimiting(\"per-user\");",
+     "task": "Add v1 and v2 of an endpoint, cursor pagination, rate limiting and an Idempotency-Key header for POST /orders.",
+     "qa": [
+      {
+       "q": "Offset vs cursor pagination?",
+       "a": "Offset (Skip/Take) gets slow on deep pages and shifts when data changes. Cursor (WHERE Id > lastId) is fast and stable."
+      },
+      {
+       "q": "How do you make a POST idempotent?",
+       "a": "The client sends an Idempotency-Key; the server stores the key with the result and returns the same result for repeats."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Observability & health",
+     "explain": "Use structured logs, metrics and distributed traces (OpenTelemetry) with correlation IDs across services. Add health checks for liveness (process up) and readiness (DB, Redis reachable). Alert on symptoms (latency, errors), not causes.",
+     "code": "builder.Services.AddHealthChecks()\n    .AddSqlServer(cs, name: \"sql\")\n    .AddRedis(redisCs, name: \"redis\");\nbuilder.Services.AddOpenTelemetry()\n    .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddOtlpExporter())\n    .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddRuntimeInstrumentation());\napp.MapHealthChecks(\"/health/ready\");",
+     "task": "Add OpenTelemetry and health checks; view traces in Jaeger running in Docker Compose.",
+     "qa": [
+      {
+       "q": "Logs vs metrics vs traces?",
+       "a": "Logs: detailed events. Metrics: numbers over time (rates, latencies). Traces: one request's path across services."
+      },
+      {
+       "q": "Liveness vs readiness?",
+       "a": "Liveness: is the process alive (restart if not). Readiness: can it serve traffic now (dependencies OK)."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Microservices & messaging",
+     "explain": "Split only when teams/scale need it. Services own their data and talk via HTTP/gRPC (sync) or messages (async: RabbitMQ, SQS, Kafka). Use the Outbox pattern to publish events reliably and design consumers to be idempotent.",
+     "code": "// Outbox: save the event in the SAME transaction as the data\ndb.Orders.Add(order);\ndb.OutboxMessages.Add(new OutboxMessage(\"OrderPlaced\", JsonSerializer.Serialize(new { order.Id })));\nawait db.SaveChangesAsync();\n// A background job publishes unsent outbox rows to the message bus, then marks them sent.",
+     "task": "Split Orders and Notifications into two services communicating via RabbitMQ with an Outbox.",
+     "qa": [
+      {
+       "q": "Monolith vs microservices?",
+       "a": "Monoliths are simpler to build, test and deploy. Microservices allow independent scaling and deploys but add network, data consistency and ops complexity."
+      },
+      {
+       "q": "What is the Outbox pattern?",
+       "a": "Write the event to an outbox table in the same DB transaction as the business change, then publish it asynchronously, so data and events never get out of sync."
+      }
+     ],
+     "senior": true
+    }
+   ]
+  },
+  {
+   "id": "angular",
+   "title": "Angular",
+   "icon": "🅰️",
+   "intro": "Component-based frontend with TypeScript. Interviews focus on components, RxJS, DI, routing and change detection.",
+   "lessons": [
+    {
+     "title": "Components & templates",
+     "explain": "A component = TypeScript class + HTML template + styles. Modern Angular uses standalone components. Data binding: {{ }} interpolation, [property], (event), and two-way [(ngModel)].",
+     "code": "@Component({\n  selector: 'app-counter',\n  standalone: true,\n  template: `\n    <p>Count: {{ count() }}</p>\n    <button (click)=\"inc()\">+1</button>`\n})\nexport class CounterComponent {\n  count = signal(0);\n  inc() { this.count.update(c => c + 1); }\n}",
+     "task": "Create a ProductCard component that shows name and price and has a 'Add to cart' button.",
+     "qa": [
+      {
+       "q": "What is a standalone component?",
+       "a": "A component that declares its own imports and doesn't need an NgModule. It's the default in modern Angular."
+      },
+      {
+       "q": "Types of data binding?",
+       "a": "Interpolation {{}}, property binding [x], event binding (x), and two-way binding [(x)]."
+      }
+     ]
+    },
+    {
+     "title": "Input, Output & control flow",
+     "explain": "@Input / input() passes data from parent to child; @Output / output() emits events up. Built-in control flow: @if, @for (with track), @switch.",
+     "code": "// child\nexport class ProductCard {\n  product = input.required<Product>();\n  added = output<number>();\n}\n// parent template\n@for (p of products(); track p.id) {\n  <app-product-card [product]=\"p\" (added)=\"addToCart($event)\" />\n} @empty { <p>No products</p> }",
+     "task": "Build a product list (parent) and card (child); clicking 'Add' updates a cart count in the parent.",
+     "qa": [
+      {
+       "q": "How do parent and child components communicate?",
+       "a": "Parent → child with inputs, child → parent with outputs/events, and siblings via a shared service."
+      },
+      {
+       "q": "Why use track in @for?",
+       "a": "So Angular can reuse DOM elements by id instead of re-rendering the whole list."
+      }
+     ]
+    },
+    {
+     "title": "Services & dependency injection",
+     "explain": "Services hold shared logic and state. providedIn: 'root' makes a singleton. Inject with inject() or the constructor.",
+     "code": "@Injectable({ providedIn: 'root' })\nexport class CartService {\n  private items = signal<Product[]>([]);\n  count = computed(() => this.items().length);\n  add(p: Product) { this.items.update(i => [...i, p]); }\n}\n// in a component\ncart = inject(CartService);",
+     "task": "Move cart state into CartService and show the count in a header component.",
+     "qa": [
+      {
+       "q": "Why use services?",
+       "a": "To share data and logic between components and keep components focused on the UI."
+      },
+      {
+       "q": "What does providedIn: 'root' do?",
+       "a": "Registers one app-wide instance, and allows tree-shaking if unused."
+      }
+     ]
+    },
+    {
+     "title": "HTTP & RxJS",
+     "explain": "HttpClient returns Observables. RxJS operators transform streams: map, filter, switchMap (cancel previous), debounceTime. Use the async pipe or toSignal to avoid manual subscribe/unsubscribe.",
+     "code": "search = new FormControl('');\nresults$ = this.search.valueChanges.pipe(\n  debounceTime(300),\n  distinctUntilChanged(),\n  switchMap(q => this.http.get<Product[]>(`/api/products?name=${q}`))\n);\n// template: @for (p of results$ | async; track p.id) { ... }",
+     "task": "Build a search box calling your .NET API with debounce and switchMap.",
+     "qa": [
+      {
+       "q": "Observable vs Promise?",
+       "a": "Observables are lazy, can emit many values and can be cancelled; Promises emit once and start immediately."
+      },
+      {
+       "q": "switchMap vs mergeMap?",
+       "a": "switchMap cancels the previous inner request (search); mergeMap runs all in parallel."
+      }
+     ]
+    },
+    {
+     "title": "Routing & guards",
+     "explain": "Routes map URLs to components. Lazy-load with loadComponent. Guards (functional CanActivateFn) protect routes, e.g. redirect to login if not authenticated.",
+     "code": "export const authGuard: CanActivateFn = () =>\n  inject(AuthService).isLoggedIn() ? true : inject(Router).parseUrl('/login');\n\nexport const routes: Routes = [\n  { path: 'login', component: LoginComponent },\n  { path: 'admin', canActivate: [authGuard],\n    loadComponent: () => import('./admin/admin.component').then(m => m.AdminComponent) },\n  { path: '**', redirectTo: '' }\n];",
+     "task": "Add login, dashboard (protected) and a 404 route, with lazy loading for dashboard.",
+     "qa": [
+      {
+       "q": "What is lazy loading?",
+       "a": "Loading a route's code only when it's visited, making the first page load faster."
+      },
+      {
+       "q": "Are route guards security?",
+       "a": "No, only UX. The API must still check authorization on every request."
+      }
+     ]
+    },
+    {
+     "title": "Forms",
+     "explain": "Reactive forms are defined in TypeScript: typed, testable, with validators. Template-driven forms are simpler but harder to scale.",
+     "code": "form = inject(FormBuilder).nonNullable.group({\n  email: ['', [Validators.required, Validators.email]],\n  password: ['', [Validators.required, Validators.minLength(8)]]\n});\nsubmit() { if (this.form.valid) this.auth.login(this.form.getRawValue()); }",
+     "task": "Build a register form with password-confirm custom validator and server error display.",
+     "qa": [
+      {
+       "q": "Reactive vs template-driven forms?",
+       "a": "Reactive: model in TS, explicit, testable, good for complex forms. Template-driven: model in the template, quick for simple forms."
+      },
+      {
+       "q": "How do you write a custom validator?",
+       "a": "A function taking an AbstractControl and returning null (valid) or an errors object."
+      }
+     ]
+    },
+    {
+     "title": "Interceptors & auth flow",
+     "explain": "Interceptors modify every HTTP request/response: add the JWT header, handle 401 by refreshing the token, show loaders, map errors.",
+     "code": "export const authInterceptor: HttpInterceptorFn = (req, next) => {\n  const token = inject(AuthService).token();\n  return next(token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req);\n};\n// app.config.ts\nprovideHttpClient(withInterceptors([authInterceptor]))",
+     "task": "Add an interceptor that attaches the JWT and, on 401, calls /refresh once and retries.",
+     "qa": [
+      {
+       "q": "What is an HTTP interceptor?",
+       "a": "Middleware for HttpClient that can change requests or responses globally."
+      },
+      {
+       "q": "Where do you store the JWT?",
+       "a": "Memory or an httpOnly cookie is safest; localStorage is easy but exposed to XSS."
+      }
+     ]
+    },
+    {
+     "title": "Signals, change detection & performance",
+     "explain": "Signals are reactive values; Angular updates only what depends on them. OnPush change detection checks a component only when inputs or signals change. Use track, lazy loading and @defer for speed.",
+     "code": "@Component({ changeDetection: ChangeDetectionStrategy.OnPush, /* ... */ })\nexport class Dashboard {\n  orders = signal<Order[]>([]);\n  total = computed(() => this.orders().reduce((s, o) => s + o.amount, 0));\n  constructor() { effect(() => console.log('Total changed', this.total())); }\n}",
+     "task": "Convert a component from Default to OnPush + signals and verify the UI still updates.",
+     "qa": [
+      {
+       "q": "What is change detection?",
+       "a": "Angular's process of checking component state and updating the DOM. Zone.js triggers it by default; signals enable finer-grained updates."
+      },
+      {
+       "q": "Signals vs RxJS?",
+       "a": "Signals for synchronous UI state; RxJS for async streams and events (HTTP, websockets). They interoperate via toSignal/toObservable."
+      }
+     ]
+    },
+    {
+     "title": "State management at scale",
+     "explain": "Local state: signals in components. Shared state: a signal-based service store. Complex apps: NgRx (actions, reducers, effects, selectors) or NgRx SignalStore. Choose the simplest that fits.",
+     "code": "export const CartStore = signalStore({ providedIn: 'root' },\n  withState({ items: [] as Item[] }),\n  withComputed(({ items }) => ({ total: computed(() => items().reduce((s, i) => s + i.price, 0)) })),\n  withMethods(store => ({ add(i: Item) { patchState(store, s => ({ items: [...s.items, i] })); } }))\n);",
+     "task": "Build the cart with a signal service first, then with NgRx SignalStore, and compare.",
+     "qa": [
+      {
+       "q": "When would you use NgRx?",
+       "a": "Large apps with lots of shared state, complex async flows and a need for strict patterns and devtools. Not for small apps."
+      },
+      {
+       "q": "Where should server data live?",
+       "a": "In a cache/store layer (service or NgRx) with loading/error states, not duplicated across components."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Performance & @defer",
+     "explain": "Use OnPush + signals, lazy routes, @defer for heavy below-the-fold parts, track in @for, virtual scrolling for long lists, and check bundles with source-map-explorer.",
+     "code": "@defer (on viewport) {\n  <app-sales-chart [data]=\"sales()\" />\n} @placeholder {\n  <div class=\"skeleton\"></div>\n} @loading (minimum 300ms) {\n  <app-spinner />\n}",
+     "task": "Measure Lighthouse score of your app, then apply lazy routes, @defer and OnPush and measure again.",
+     "qa": [
+      {
+       "q": "How do you improve Angular performance?",
+       "a": "OnPush/signals, lazy loading and @defer, track in loops, virtual scroll, avoid heavy template functions, and analyze bundle size."
+      },
+      {
+       "q": "What does @defer do?",
+       "a": "Splits a template block into a separate chunk loaded only when a trigger fires (viewport, idle, interaction)."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Reusable components & directives",
+     "explain": "Build a component library: content projection (ng-content), custom directives (behaviour on existing elements), pure pipes, and ControlValueAccessor so custom inputs work with forms.",
+     "code": "@Directive({ selector: '[appHasRole]', standalone: true })\nexport class HasRoleDirective {\n  private auth = inject(AuthService);\n  private vcr = inject(ViewContainerRef);\n  private tpl = inject(TemplateRef);\n  appHasRole = input.required<string>();\n  constructor() {\n    effect(() => { this.vcr.clear(); if (this.auth.hasRole(this.appHasRole())) this.vcr.createEmbeddedView(this.tpl); });\n  }\n}\n// <button *appHasRole=\"'Admin'\">Delete</button>",
+     "task": "Create a reusable data-table component with sorting, paging and projected action buttons.",
+     "qa": [
+      {
+       "q": "Component vs directive?",
+       "a": "A component has its own template; a directive adds behaviour to an existing element or template."
+      },
+      {
+       "q": "What is ControlValueAccessor?",
+       "a": "An interface that lets a custom component act as a form control with formControlName/ngModel."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Testing Angular",
+     "explain": "Unit test services and components with TestBed (Jasmine/Jest), mock HTTP with HttpTestingController, and use Playwright or Cypress for end-to-end flows.",
+     "code": "it('loads products', () => {\n  const svc = TestBed.inject(ProductService);\n  const http = TestBed.inject(HttpTestingController);\n  svc.getAll().subscribe(p => expect(p.length).toBe(2));\n  http.expectOne('/api/products').flush([{ id: 1 }, { id: 2 }]);\n});",
+     "task": "Write unit tests for AuthService and the auth interceptor, plus one Playwright login test.",
+     "qa": [
+      {
+       "q": "How do you test a component that calls an API?",
+       "a": "Mock the service (or use HttpTestingController), render with TestBed, trigger events, and assert the DOM."
+      },
+      {
+       "q": "Unit vs E2E tests in Angular?",
+       "a": "Unit tests check pieces in isolation and run fast; E2E tests drive a real browser through user flows."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Architecture: SSR, micro-frontends, security",
+     "explain": "SSR/hydration improves first load and SEO. Micro-frontends (Module Federation) let teams deploy parts independently, at a cost. Security: Angular escapes templates by default; avoid bypassSecurityTrust, protect tokens, use CSP.",
+     "code": "// app.config.ts\nproviders: [ provideClientHydration(), provideHttpClient(withFetch()) ]\n// ng add @angular/ssr",
+     "task": "Add SSR to your app and compare first-contentful-paint before and after.",
+     "qa": [
+      {
+       "q": "How does Angular prevent XSS?",
+       "a": "It sanitizes and escapes values bound in templates. Risk comes from bypassSecurityTrust* and innerHTML with untrusted data."
+      },
+      {
+       "q": "When would you use micro-frontends?",
+       "a": "Large orgs with multiple teams needing independent deploys; otherwise the complexity isn't worth it."
+      }
+     ],
+     "senior": true
+    }
+   ]
+  },
+  {
+   "id": "sql",
+   "title": "SQL Server",
+   "icon": "🗄️",
+   "intro": "Data design and query performance. Expect joins, indexes, execution plans and transactions in interviews.",
+   "lessons": [
+    {
+     "title": "Joins",
+     "explain": "INNER returns matches only. LEFT returns all left rows plus matches (NULL if none). FULL returns all from both. CROSS gives every combination. Self-join compares rows in the same table.",
+     "code": "SELECT c.Name, COUNT(o.Id) AS Orders\nFROM Customers c\nLEFT JOIN Orders o ON o.CustomerId = c.Id\nGROUP BY c.Name\nHAVING COUNT(o.Id) = 0;   -- customers with no orders",
+     "task": "Write queries: employees with their manager name (self-join), and products never ordered.",
+     "qa": [
+      {
+       "q": "INNER vs LEFT JOIN?",
+       "a": "INNER keeps only matching rows; LEFT keeps every row from the left table, with NULLs where there is no match."
+      },
+      {
+       "q": "WHERE vs HAVING?",
+       "a": "WHERE filters rows before grouping; HAVING filters groups after aggregation."
+      }
+     ]
+    },
+    {
+     "title": "Normalization & relationships",
+     "explain": "Normalize to remove duplication: 1NF atomic values, 2NF no partial dependency, 3NF no transitive dependency. Model 1-1, 1-many (foreign key), many-many (junction table). Denormalize deliberately for reporting speed.",
+     "code": "CREATE TABLE StudentCourses (\n  StudentId INT NOT NULL REFERENCES Students(Id),\n  CourseId  INT NOT NULL REFERENCES Courses(Id),\n  EnrolledAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),\n  PRIMARY KEY (StudentId, CourseId)\n);",
+     "task": "Design tables for an e-commerce app: Users, Products, Orders, OrderItems, Categories (many-many with products).",
+     "qa": [
+      {
+       "q": "What is normalization?",
+       "a": "Organizing tables to reduce duplication and update anomalies, typically to 3NF."
+      },
+      {
+       "q": "How do you model many-to-many?",
+       "a": "A junction table holding both foreign keys, usually as a composite primary key."
+      }
+     ]
+    },
+    {
+     "title": "Indexes",
+     "explain": "A clustered index is the table's physical order (one per table, usually the PK). Non-clustered indexes are separate lookup structures (many allowed). Covering indexes INCLUDE extra columns. Indexes speed reads but slow writes.",
+     "code": "CREATE NONCLUSTERED INDEX IX_Orders_Customer_Date\nON Orders (CustomerId, CreatedAt DESC)\nINCLUDE (Total, Status);",
+     "task": "Insert 1M rows, run a slow query, add an index, and compare logical reads with SET STATISTICS IO ON.",
+     "qa": [
+      {
+       "q": "Clustered vs non-clustered index?",
+       "a": "Clustered defines the row order in the table (one per table). Non-clustered is a separate structure pointing to rows (many per table)."
+      },
+      {
+       "q": "When can an index NOT be used?",
+       "a": "Functions on the column (WHERE YEAR(Date)=2024), leading wildcards (LIKE '%abc'), implicit conversions, or wrong column order in a composite index."
+      }
+     ]
+    },
+    {
+     "title": "Query optimization",
+     "explain": "Read the execution plan: look for scans on big tables, key lookups, and bad estimates. Select only needed columns, write SARGable filters, avoid cursors, and keep statistics up to date.",
+     "code": "-- Bad (not SARGable): scans every row\nSELECT * FROM Orders WHERE YEAR(CreatedAt) = 2024;\n\n-- Good: index seek\nSELECT Id, Total FROM Orders\nWHERE CreatedAt >= '2024-01-01' AND CreatedAt < '2025-01-01';",
+     "task": "Take 3 slow queries, read their execution plans, and fix each one. Note the before/after times.",
+     "qa": [
+      {
+       "q": "How do you troubleshoot a slow query?",
+       "a": "Check the execution plan and STATISTICS IO/TIME, look for scans and key lookups, add or fix indexes, rewrite non-SARGable filters, and check statistics and parameter sniffing."
+      },
+      {
+       "q": "Index seek vs scan?",
+       "a": "A seek jumps directly to matching rows using the index; a scan reads the whole index or table."
+      }
+     ]
+    },
+    {
+     "title": "Stored procedures, functions, views",
+     "explain": "Stored procedures are precompiled batches with parameters (good for reports and security). Functions return values and can be used inside queries. Views are saved queries.",
+     "code": "CREATE OR ALTER PROCEDURE dbo.GetMonthlySales @Year INT\nAS\nBEGIN\n  SET NOCOUNT ON;\n  SELECT MONTH(CreatedAt) AS [Month], SUM(Total) AS Sales\n  FROM Orders\n  WHERE CreatedAt >= DATEFROMPARTS(@Year,1,1) AND CreatedAt < DATEFROMPARTS(@Year+1,1,1)\n  GROUP BY MONTH(CreatedAt)\n  ORDER BY [Month];\nEND",
+     "task": "Write a stored procedure with paging parameters and call it from EF Core with FromSqlInterpolated.",
+     "qa": [
+      {
+       "q": "Stored procedure vs function?",
+       "a": "Procedures can change data, return multiple result sets and can't be used in SELECT. Functions return a value/table, can be used in queries, and can't change data."
+      },
+      {
+       "q": "Do stored procedures prevent SQL injection?",
+       "a": "Parameterized ones do; building dynamic SQL by string concatenation inside them doesn't."
+      }
+     ]
+    },
+    {
+     "title": "Transactions & isolation",
+     "explain": "A transaction is all-or-nothing (ACID). Isolation levels trade consistency for concurrency: Read Committed (default), Repeatable Read, Serializable, Snapshot. Watch for deadlocks.",
+     "code": "BEGIN TRY\n  BEGIN TRAN;\n    UPDATE Accounts SET Balance = Balance - 500 WHERE Id = 1;\n    UPDATE Accounts SET Balance = Balance + 500 WHERE Id = 2;\n  COMMIT;\nEND TRY\nBEGIN CATCH\n  ROLLBACK; THROW;\nEND CATCH",
+     "task": "Simulate a deadlock with two sessions, read it in the error log, then fix it by consistent update order.",
+     "qa": [
+      {
+       "q": "What does ACID mean?",
+       "a": "Atomicity, Consistency, Isolation, Durability."
+      },
+      {
+       "q": "How do you prevent deadlocks?",
+       "a": "Access tables in the same order, keep transactions short, use proper indexes, and consider snapshot isolation."
+      }
+     ]
+    },
+    {
+     "title": "Window functions & CTEs",
+     "explain": "Window functions compute over a set of rows without collapsing them: ROW_NUMBER, RANK, DENSE_RANK, LAG, SUM() OVER. CTEs make complex queries readable and support recursion.",
+     "code": "WITH Ranked AS (\n  SELECT Name, DepartmentId, Salary,\n         DENSE_RANK() OVER (PARTITION BY DepartmentId ORDER BY Salary DESC) AS rnk\n  FROM Employees\n)\nSELECT * FROM Ranked WHERE rnk = 2;   -- 2nd highest salary per department",
+     "task": "Find duplicates with ROW_NUMBER and delete all but one; compute a running total of sales by day.",
+     "qa": [
+      {
+       "q": "ROW_NUMBER vs RANK vs DENSE_RANK?",
+       "a": "ROW_NUMBER is always unique; RANK leaves gaps after ties (1,1,3); DENSE_RANK doesn't (1,1,2)."
+      },
+      {
+       "q": "What is a CTE?",
+       "a": "A named temporary result set for one query, used for readability and recursion."
+      }
+     ]
+    },
+    {
+     "title": "Execution plans deep dive",
+     "explain": "Look at actual plans: estimated vs actual rows (bad stats), key lookups (add INCLUDE), implicit conversions (type mismatch), parallelism, spills to tempdb. Query Store shows regressions over time.",
+     "code": "SET STATISTICS IO, TIME ON;\n-- Implicit conversion: NVARCHAR parameter vs VARCHAR column → scan\nDECLARE @code NVARCHAR(20) = N'INV-77';\nSELECT * FROM Invoices WHERE Code = @code;   -- fix: match the column type",
+     "task": "Enable Query Store, cause a regression, and use it to find and force the good plan.",
+     "qa": [
+      {
+       "q": "What do you look for in an execution plan?",
+       "a": "Big scans, key lookups, estimate vs actual row gaps, implicit conversions, sorts/spills, and the most expensive operators."
+      },
+      {
+       "q": "What is Query Store?",
+       "a": "A built-in feature that records queries, plans and runtime stats so you can find regressions and force good plans."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Parameter sniffing",
+     "explain": "SQL Server builds a plan using the first parameter values it sees. If later values have very different data volumes, that plan can be terrible. Fixes: OPTION (RECOMPILE), OPTIMIZE FOR, better indexes, or splitting the query.",
+     "code": "CREATE OR ALTER PROCEDURE GetOrders @CustomerId INT AS\nSELECT Id, Total FROM Orders WHERE CustomerId = @CustomerId\nOPTION (RECOMPILE);   -- fresh plan per call (costs CPU)",
+     "task": "Create a skewed table (one customer with 1M orders, others with 5), reproduce sniffing, and fix it.",
+     "qa": [
+      {
+       "q": "What is parameter sniffing?",
+       "a": "SQL Server caches a plan built for the first parameter values; it can be badly wrong for other values with different data distribution."
+      },
+      {
+       "q": "How do you fix it?",
+       "a": "OPTION(RECOMPILE), OPTIMIZE FOR, plan guides/Query Store forcing, better indexing, or separate procedures for different cases."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Concurrency in practice",
+     "explain": "Read Committed Snapshot (RCSI) stops readers blocking writers. Use optimistic concurrency (rowversion) in apps to avoid lost updates. Analyze blocking with sys.dm_exec_requests and deadlocks with Extended Events.",
+     "code": "ALTER DATABASE Shop SET READ_COMMITTED_SNAPSHOT ON;\n\n-- EF Core optimistic concurrency\npublic class Product { public int Id { get; set; } [Timestamp] public byte[] RowVersion { get; set; } = []; }\n// SaveChanges throws DbUpdateConcurrencyException if someone else changed it",
+     "task": "Simulate two users editing the same product; handle DbUpdateConcurrencyException with a clear message.",
+     "qa": [
+      {
+       "q": "Optimistic vs pessimistic concurrency?",
+       "a": "Optimistic checks a version on save and fails if changed (good for low conflict). Pessimistic locks rows up front (good for high conflict, hurts concurrency)."
+      },
+      {
+       "q": "What is RCSI?",
+       "a": "Read Committed Snapshot Isolation: readers see the last committed version from tempdb instead of waiting on writers' locks."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Scaling the database",
+     "explain": "Order of steps: fix queries and indexes → caching → read replicas for reads → archiving/partitioning big tables → sharding as a last resort. Batch writes and avoid chatty calls.",
+     "code": "-- Partition a huge table by year\nCREATE PARTITION FUNCTION pfYear (DATETIME2) AS RANGE RIGHT FOR VALUES ('2024-01-01','2025-01-01','2026-01-01');\nCREATE PARTITION SCHEME psYear AS PARTITION pfYear ALL TO ([PRIMARY]);\n-- then create the table/clustered index ON psYear(CreatedAt)",
+     "task": "Design how you'd scale an Orders table growing by 10M rows/month. Write it as a short ADR.",
+     "qa": [
+      {
+       "q": "How would you scale a database under heavy load?",
+       "a": "Find top queries, index and tune them, add caching, move reads to replicas, archive or partition old data, and only then consider sharding."
+      },
+      {
+       "q": "What is a read replica and its trade-off?",
+       "a": "A copy that serves reads; it reduces load on the primary but may lag slightly (eventual consistency)."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Migrations & data safety",
+     "explain": "Apply schema changes without downtime: expand → migrate data → contract (add new column, backfill in batches, switch code, then drop old). Back up before releases, test restores, and never run big updates in one transaction.",
+     "code": "-- Batch update to avoid long locks and log growth\nWHILE 1 = 1 BEGIN\n  UPDATE TOP (5000) Orders SET StatusNew = Status WHERE StatusNew IS NULL;\n  IF @@ROWCOUNT = 0 BREAK;\nEND",
+     "task": "Rename a column used by a live API with zero downtime using expand/contract over 3 deployments.",
+     "qa": [
+      {
+       "q": "How do you do zero-downtime schema changes?",
+       "a": "Expand/contract: add new structures, deploy code that writes both, backfill in batches, switch reads, then remove old structures."
+      },
+      {
+       "q": "Why batch large updates?",
+       "a": "One huge transaction holds locks for a long time, blocks users and grows the log; batches keep each one short."
+      }
+     ],
+     "senior": true
+    }
+   ]
+  },
+  {
+   "id": "docker",
+   "title": "Docker",
+   "icon": "🐳",
+   "intro": "Package your app so it runs the same everywhere. Expect questions on images, layers, networking and Compose.",
+   "lessons": [
+    {
+     "title": "Images vs containers",
+     "explain": "An image is a read-only template (your app + runtime + OS libs) built in layers. A container is a running instance of an image with its own filesystem and network.",
+     "code": "docker pull mcr.microsoft.com/dotnet/aspnet:8.0\ndocker run -d -p 8080:8080 --name web myapi:1.0\ndocker ps\ndocker logs -f web\ndocker exec -it web sh\ndocker stop web && docker rm web",
+     "task": "Run nginx in a container on port 8081 and open it in the browser. Then view its logs.",
+     "qa": [
+      {
+       "q": "Image vs container?",
+       "a": "An image is the blueprint; a container is a running instance of it."
+      },
+      {
+       "q": "Container vs virtual machine?",
+       "a": "Containers share the host OS kernel, so they are lighter and start in seconds. VMs run a full guest OS."
+      }
+     ]
+    },
+    {
+     "title": "Dockerfile for .NET (multi-stage)",
+     "explain": "Multi-stage builds use the big SDK image to build and a small runtime image to run, giving a small, secure final image. Copy the csproj first so restore is cached.",
+     "code": "FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY *.csproj .\nRUN dotnet restore\nCOPY . .\nRUN dotnet publish -c Release -o /app\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0\nWORKDIR /app\nCOPY --from=build /app .\nUSER app\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"AgentQuest.dll\"]",
+     "task": "Write a Dockerfile for your Web API, build it, run it, and check the image size.",
+     "qa": [
+      {
+       "q": "Why multi-stage builds?",
+       "a": "The final image contains only the runtime and published output, not the SDK, making it smaller and safer."
+      },
+      {
+       "q": "Why copy the csproj before the source?",
+       "a": "Layer caching: restore is re-run only when dependencies change, not on every code change."
+      }
+     ]
+    },
+    {
+     "title": "Docker Compose",
+     "explain": "Compose defines multi-container apps in one YAML file: API, SQL Server, Redis. Services reach each other by service name on a shared network.",
+     "code": "services:\n  api:\n    build: .\n    ports: [\"8080:8080\"]\n    environment:\n      ConnectionStrings__Default: \"Server=db;Database=App;User=sa;Password=${SA_PASSWORD};TrustServerCertificate=True\"\n    depends_on: [db, redis]\n  db:\n    image: mcr.microsoft.com/mssql/server:2022-latest\n    environment: { ACCEPT_EULA: \"Y\", MSSQL_SA_PASSWORD: \"${SA_PASSWORD}\" }\n    volumes: [sqldata:/var/opt/mssql]\n  redis:\n    image: redis:7\nvolumes:\n  sqldata:",
+     "task": "Run your API + SQL Server + Redis with docker compose up, and connect the API to both.",
+     "qa": [
+      {
+       "q": "Why does the API use Server=db and not localhost?",
+       "a": "Inside Compose, each service is reachable by its service name on the shared network; localhost would mean the API container itself."
+      },
+      {
+       "q": "What does depends_on guarantee?",
+       "a": "Only start order, not that the database is ready. Use health checks or retries."
+      }
+     ]
+    },
+    {
+     "title": "Volumes, networks & env vars",
+     "explain": "Containers are disposable, so persistent data goes in volumes. Networks isolate groups of containers. Configuration comes from environment variables; secrets from a secret store, never baked into images.",
+     "code": "docker volume ls\ndocker network create backend\ndocker run -e ASPNETCORE_ENVIRONMENT=Production --network backend myapi\n# ASP.NET reads Section__Key env vars as Section:Key config",
+     "task": "Delete and recreate your SQL container and prove the data survives thanks to the volume.",
+     "qa": [
+      {
+       "q": "How do you persist data in Docker?",
+       "a": "Use named volumes (or bind mounts) so data lives outside the container's lifecycle."
+      },
+      {
+       "q": "How do you pass config to a .NET container?",
+       "a": "Environment variables like ConnectionStrings__Default, which override appsettings.json."
+      }
+     ]
+    },
+    {
+     "title": "Production best practices",
+     "explain": "Use small base images, pin versions, run as non-root, add a .dockerignore, health checks, one process per container, and scan images for vulnerabilities.",
+     "code": "# .dockerignore\nbin/\nobj/\n.git/\n*.md\n\nHEALTHCHECK CMD curl --fail http://localhost:8080/health || exit 1",
+     "task": "Add .dockerignore, non-root user and a /health endpoint; compare the image size before and after.",
+     "qa": [
+      {
+       "q": "How do you make Docker images smaller?",
+       "a": "Multi-stage builds, slim/alpine/chiseled base images, .dockerignore, and fewer layers."
+      },
+      {
+       "q": "Why not run containers as root?",
+       "a": "If the app is compromised, the attacker gets root inside the container, making escapes easier."
+      }
+     ]
+    },
+    {
+     "title": "Kubernetes basics",
+     "explain": "Kubernetes runs containers across many machines. Pod = running containers. Deployment = desired replicas + rolling updates. Service = stable network address. Ingress = HTTP routing. ConfigMap/Secret = config. HPA = autoscaling.",
+     "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: api }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: api } }\n  template:\n    metadata: { labels: { app: api } }\n    spec:\n      containers:\n        - name: api\n          image: ghcr.io/me/finsight:abc123\n          ports: [{ containerPort: 8080 }]\n          readinessProbe: { httpGet: { path: /health/ready, port: 8080 } }\n          resources: { requests: { cpu: 200m, memory: 256Mi }, limits: { memory: 512Mi } }",
+     "task": "Run your API on a local cluster (kind or minikube) with 3 replicas, a Service and a readiness probe.",
+     "qa": [
+      {
+       "q": "Docker vs Kubernetes?",
+       "a": "Docker builds and runs containers on one host; Kubernetes orchestrates many containers across hosts with scaling, healing and rolling updates."
+      },
+      {
+       "q": "Pod vs Deployment vs Service?",
+       "a": "Pod runs containers; Deployment manages pod replicas and updates; Service gives pods a stable address and load-balances."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Container security",
+     "explain": "Use minimal (chiseled/distroless) images, non-root users, read-only filesystems, no secrets in images or layers, scan images (Trivy) in CI, and pin base images by digest.",
+     "code": "# CI step\n- uses: aquasecurity/trivy-action@master\n  with:\n    image-ref: ghcr.io/${{ github.repository }}:${{ github.sha }}\n    severity: CRITICAL,HIGH\n    exit-code: '1'",
+     "task": "Scan your image with Trivy, fix the high findings by changing the base image, and rescan.",
+     "qa": [
+      {
+       "q": "How do you secure Docker images?",
+       "a": "Minimal base images, non-root, no secrets baked in, vulnerability scanning in CI, regular rebuilds and pinned versions."
+      },
+      {
+       "q": "Why is a secret in a Dockerfile dangerous even if deleted later?",
+       "a": "Earlier layers keep it; anyone with the image can extract it."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Debugging containers in production",
+     "explain": "Check logs, exit codes and resource limits first. OOMKilled = memory limit hit. CrashLoopBackOff = app keeps failing on start (config, missing env var, DB unreachable).",
+     "code": "docker inspect web --format '{{.State.ExitCode}} {{.State.OOMKilled}}'\ndocker stats\nkubectl describe pod api-7d9f\nkubectl logs api-7d9f --previous",
+     "task": "Break your container 3 ways (bad env var, low memory limit, wrong port) and diagnose each.",
+     "qa": [
+      {
+       "q": "A container keeps restarting. What do you check?",
+       "a": "Logs (including previous run), exit code, OOMKilled, env vars/config, health probes, and dependency reachability."
+      },
+      {
+       "q": "Exit code 137 means?",
+       "a": "The process was killed (SIGKILL), usually by out-of-memory."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Orchestration choices on AWS",
+     "explain": "Options: EC2 + Docker Compose (simple, manual), ECS Fargate (managed containers, no servers), EKS (Kubernetes, most flexible, most ops). Pick by team size and need.",
+     "code": "# ECS Fargate in short:\n# 1. Push image to ECR\n# 2. Task definition: image, CPU/memory, env, secrets from Secrets Manager\n# 3. Service: desired count + ALB target group + autoscaling",
+     "task": "Write a 1-page comparison (ADR) of EC2 vs ECS Fargate vs EKS for FinSight and choose one.",
+     "qa": [
+      {
+       "q": "When would you choose ECS over EKS?",
+       "a": "When you want managed containers without Kubernetes complexity and are all-in on AWS."
+      },
+      {
+       "q": "How do containers get secrets on AWS?",
+       "a": "Injected at runtime from Secrets Manager/Parameter Store via the task definition or a CSI driver, never baked into images."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Local dev with containers",
+     "explain": "Use Compose for dependencies, override files for dev settings, health checks so the API waits for SQL, and seed data scripts. .NET Aspire can orchestrate this in code.",
+     "code": "db:\n  image: mcr.microsoft.com/mssql/server:2022-latest\n  healthcheck:\n    test: [\"CMD\", \"/opt/mssql-tools18/bin/sqlcmd\", \"-C\", \"-S\", \"localhost\", \"-U\", \"sa\", \"-P\", \"${SA_PASSWORD}\", \"-Q\", \"SELECT 1\"]\n    interval: 10s\n    retries: 10\napi:\n  depends_on:\n    db: { condition: service_healthy }",
+     "task": "Make docker compose up start everything in the right order with seed data, on a fresh machine.",
+     "qa": [
+      {
+       "q": "How does the API wait for the DB to be ready?",
+       "a": "A DB health check plus depends_on with condition: service_healthy, and retry logic in the app."
+      },
+      {
+       "q": "What is .NET Aspire?",
+       "a": "A .NET stack for orchestrating local multi-service apps (containers, config, telemetry dashboard) from C#."
+      }
+     ],
+     "senior": true
+    }
+   ]
+  },
+  {
+   "id": "cicd",
+   "title": "CI/CD & GitHub Actions",
+   "icon": "🚀",
+   "intro": "Automate build, test and deploy on every push. Interviewers ask about pipelines, environments, secrets and rollbacks.",
+   "lessons": [
+    {
+     "title": "CI vs CD",
+     "explain": "Continuous Integration: every push is built and tested automatically. Continuous Delivery: every change is ready to release. Continuous Deployment: it is released automatically after checks pass.",
+     "code": "# The pipeline idea\npush → build → unit tests → integration tests → docker build\n     → push image → deploy to staging → smoke test → deploy to prod",
+     "task": "Draw your ideal pipeline for FinSight with each stage and what it checks.",
+     "qa": [
+      {
+       "q": "CI vs Continuous Delivery vs Continuous Deployment?",
+       "a": "CI automatically builds and tests every change. Delivery keeps every change releasable with a manual release step. Deployment releases automatically."
+      },
+      {
+       "q": "Why CI/CD?",
+       "a": "Fast feedback, fewer integration bugs, repeatable releases, and less manual error."
+      }
+     ]
+    },
+    {
+     "title": "GitHub Actions basics",
+     "explain": "A workflow (.github/workflows/*.yml) runs on events (push, pull_request, schedule). It has jobs, which run on runners and contain steps (shell commands or reusable actions).",
+     "code": "name: ci\non:\n  pull_request:\n  push: { branches: [main] }\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-dotnet@v4\n        with: { dotnet-version: '8.0.x' }\n      - run: dotnet restore\n      - run: dotnet build --no-restore -c Release\n      - run: dotnet test --no-build -c Release",
+     "task": "Add this workflow to your repo and make a PR that fails a test, so you can see the red check.",
+     "qa": [
+      {
+       "q": "Workflow vs job vs step?",
+       "a": "A workflow is the YAML file triggered by events; it has jobs (run on separate runners, in parallel by default); jobs have sequential steps."
+      },
+      {
+       "q": "How do you make jobs run in order?",
+       "a": "Use needs: [otherJob]."
+      }
+     ]
+    },
+    {
+     "title": "Secrets, environments & approvals",
+     "explain": "Store keys in repository or environment secrets, read them as ${{ secrets.NAME }}. Environments (staging, production) can require manual approval and have their own secrets.",
+     "code": "deploy-prod:\n  needs: deploy-staging\n  runs-on: ubuntu-latest\n  environment: production        # requires reviewer approval\n  steps:\n    - run: ./deploy.sh\n      env:\n        API_KEY: ${{ secrets.PROD_API_KEY }}",
+     "task": "Create staging and production environments; require your approval before production deploys.",
+     "qa": [
+      {
+       "q": "How do you handle secrets in CI/CD?",
+       "a": "Store them in the platform's secret store (GitHub Secrets, AWS Secrets Manager), never in code, and give each environment only the secrets it needs."
+      },
+      {
+       "q": "What are environments in GitHub Actions?",
+       "a": "Named deploy targets with their own secrets, protection rules and required reviewers."
+      }
+     ]
+    },
+    {
+     "title": "Build & push Docker images",
+     "explain": "CI builds the image, tags it with the commit SHA, and pushes it to a registry (GitHub Container Registry, Docker Hub, AWS ECR). Deploys then pull that exact tag.",
+     "code": "- uses: docker/login-action@v3\n  with:\n    registry: ghcr.io\n    username: ${{ github.actor }}\n    password: ${{ secrets.GITHUB_TOKEN }}\n- uses: docker/build-push-action@v6\n  with:\n    push: true\n    tags: ghcr.io/${{ github.repository }}:${{ github.sha }}",
+     "task": "Push your API image to GitHub Container Registry on every merge to main.",
+     "qa": [
+      {
+       "q": "Why tag images with the commit SHA?",
+       "a": "Every image maps to exact code, so you can redeploy or roll back precisely. 'latest' is ambiguous."
+      },
+      {
+       "q": "What is a container registry?",
+       "a": "A storage service for images, e.g. Docker Hub, GHCR, AWS ECR."
+      }
+     ]
+    },
+    {
+     "title": "Deployment strategies & rollback",
+     "explain": "Rolling: replace instances gradually. Blue/green: run the new version beside the old and switch traffic. Canary: send a small % of traffic first. Always keep a fast rollback.",
+     "code": "# Rollback = redeploy the previous good image tag\ndocker pull ghcr.io/me/finsight:<previous-sha>\ndocker compose up -d",
+     "task": "Write a deploy job that SSHes to EC2, pulls the new image, restarts it, and checks /health; roll back if it fails.",
+     "qa": [
+      {
+       "q": "Blue/green vs canary?",
+       "a": "Blue/green switches all traffic at once between two environments. Canary moves a small slice first and grows it if metrics stay healthy."
+      },
+      {
+       "q": "How do you roll back a bad release?",
+       "a": "Redeploy the previous image tag (or switch blue/green back), and make database migrations backward compatible so the old code still works."
+      }
+     ]
+    },
+    {
+     "title": "Quality gates",
+     "explain": "Fail the pipeline on test failures, low coverage, lint errors, vulnerable packages, or (for AI) dropping eval scores. Cache dependencies to keep pipelines fast.",
+     "code": "- run: dotnet test --collect:\"XPlat Code Coverage\"\n- run: dotnet list package --vulnerable --include-transitive\n- uses: actions/cache@v4\n  with:\n    path: ~/.nuget/packages\n    key: nuget-${{ hashFiles('**/*.csproj') }}",
+     "task": "Add NuGet caching and a vulnerable-package check; measure pipeline time before and after.",
+     "qa": [
+      {
+       "q": "What quality gates do you use?",
+       "a": "Build, unit and integration tests, coverage threshold, linting, security scans, and branch protection requiring green checks before merge."
+      },
+      {
+       "q": "How do you speed up a slow pipeline?",
+       "a": "Caching dependencies, running jobs in parallel, only running affected tests, and reusing Docker layers."
+      }
+     ]
+    },
+    {
+     "title": "Zero-downtime deploys with DB migrations",
+     "explain": "Never deploy code that breaks the current schema. Make migrations backward compatible (expand/contract), run them as a separate step before code rollout, and keep old code working during the switch.",
+     "code": "# Pipeline order\n- run: dotnet ef migrations bundle -o efbundle   # build migration bundle\n- run: ./efbundle --connection \"${{ secrets.DB_CS }}\"   # apply (backward compatible)\n- run: ./deploy.sh rolling                       # then roll out new code",
+     "task": "Ship a release that adds a NOT NULL column with zero downtime using two pipeline runs.",
+     "qa": [
+      {
+       "q": "How do you handle database migrations in CI/CD?",
+       "a": "Generate idempotent scripts or bundles, apply them as a separate gated step, and keep them backward compatible so old and new code both work."
+      },
+      {
+       "q": "Can you always roll back a migration?",
+       "a": "Not safely if data was dropped. Prefer forward-only, additive changes and fix forward."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Infrastructure as Code",
+     "explain": "Define cloud resources in code (Terraform, AWS CDK, Bicep) so environments are reproducible, reviewed in PRs and versioned. Store state remotely with locking.",
+     "code": "resource \"aws_s3_bucket\" \"uploads\" {\n  bucket = \"finsight-uploads-${var.env}\"\n}\nresource \"aws_db_instance\" \"sql\" {\n  engine         = \"sqlserver-ex\"\n  instance_class = \"db.t3.micro\"\n  username       = var.db_user\n  password       = var.db_password\n}",
+     "task": "Create the S3 bucket and EC2 instance for FinSight with Terraform, run plan in CI and apply on approval.",
+     "qa": [
+      {
+       "q": "Why Infrastructure as Code?",
+       "a": "Repeatable, reviewable, versioned environments; no manual drift between staging and production."
+      },
+      {
+       "q": "What is Terraform state?",
+       "a": "A file mapping your code to real resources; keep it remote (S3 + lock) so the team shares it safely."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Branching & release strategy",
+     "explain": "Trunk-based: short-lived branches merged to main often, behind feature flags. GitFlow: long-lived develop/release branches, slower. Use semantic versioning and auto-generated release notes.",
+     "code": "# Feature flag: ship code dark, enable later\nif (await features.IsEnabledAsync(\"NewCheckout\"))\n    return await newCheckout.RunAsync();\nreturn await oldCheckout.RunAsync();",
+     "task": "Set up branch protection (required checks + 1 review) and a release workflow that tags versions.",
+     "qa": [
+      {
+       "q": "Trunk-based vs GitFlow?",
+       "a": "Trunk-based merges small changes to main continuously (fast, needs good tests and flags). GitFlow uses long-lived branches (more control, slower, merge pain)."
+      },
+      {
+       "q": "What are feature flags for?",
+       "a": "Deploying code without releasing it, gradual rollouts, quick kill switches, and A/B tests."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "Monorepo pipelines & reuse",
+     "explain": "Use path filters to build only what changed, matrix builds for multiple versions/projects, and reusable workflows or composite actions to avoid copy-paste.",
+     "code": "on:\n  push:\n    paths: ['src/Api/**', '.github/workflows/api.yml']\njobs:\n  test:\n    strategy:\n      matrix: { project: [Api.Tests, Domain.Tests] }\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: dotnet test tests/${{ matrix.project }}",
+     "task": "Split your workflow so the Angular app and .NET API only build when their folder changes.",
+     "qa": [
+      {
+       "q": "How do you keep pipelines DRY?",
+       "a": "Reusable workflows (workflow_call), composite actions and shared templates."
+      },
+      {
+       "q": "What is a matrix build?",
+       "a": "Running the same job across combinations (versions, OSes, projects) in parallel."
+      }
+     ],
+     "senior": true
+    },
+    {
+     "title": "DevSecOps & incident readiness",
+     "explain": "Shift security left: secret scanning, dependency (SCA) and code (SAST) scans, signed images, least-privilege deploy credentials (OIDC instead of long-lived keys). After deploys: smoke tests, alerts and an automatic rollback.",
+     "code": "permissions:\n  id-token: write   # OIDC: no stored AWS keys\n  contents: read\nsteps:\n  - uses: aws-actions/configure-aws-credentials@v4\n    with:\n      role-to-assume: arn:aws:iam::123456789012:role/github-deploy\n      aws-region: ap-south-1",
+     "task": "Switch your AWS deploy from access keys to GitHub OIDC and add CodeQL scanning.",
+     "qa": [
+      {
+       "q": "Why use OIDC for cloud deploys?",
+       "a": "No long-lived secrets to leak; GitHub gets short-lived credentials for a specific role and repo."
+      },
+      {
+       "q": "What security checks belong in a pipeline?",
+       "a": "Secret scanning, dependency vulnerability scans, SAST (e.g. CodeQL), image scanning, and IaC policy checks."
+      }
+     ],
+     "senior": true
+    }
+   ]
+  }
+ ]
+}

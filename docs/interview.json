@@ -559,6 +559,1398 @@
    "question": "Why do you want to work on agentic AI?",
    "answer": "Connect your .NET background to building reliable AI systems: you bring production engineering (security, scaling, testing) that most AI demos lack.",
    "followUp": ""
+  },
+  {
+   "id": "t-csharp-0-0",
+   "category": "C#",
+   "level": "Medium",
+   "question": "Value type vs reference type?",
+   "answer": "Value types store data inline and copy on assignment; reference types store a reference to a heap object, so copies share it.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-0-1",
+   "category": "C#",
+   "level": "Easy",
+   "question": "What is boxing?",
+   "answer": "Wrapping a value type in an object on the heap (object o = 5). Unboxing casts it back. It costs allocation, so avoid it in hot paths.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-1-0",
+   "category": "C#",
+   "level": "Medium",
+   "question": "Abstract class vs interface?",
+   "answer": "Abstract class: shared state and code, single inheritance. Interface: a contract, multiple allowed, can have default methods since C# 8. Use interfaces for capabilities and DI.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-1-1",
+   "category": "C#",
+   "level": "Easy",
+   "question": "Overloading vs overriding?",
+   "answer": "Overloading: same name, different parameters, decided at compile time. Overriding: subclass replaces a virtual method, decided at runtime.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-2-0",
+   "category": "C#",
+   "level": "Medium",
+   "question": "Explain SOLID with a real example from your project.",
+   "answer": "Use a concrete case: e.g. split a service that did validation, saving and emailing (SRP); injected INotifier implementations (OCP + DIP).",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-2-1",
+   "category": "C#",
+   "level": "Easy",
+   "question": "What breaks Liskov?",
+   "answer": "A subtype that throws or changes behaviour the base promised, e.g. Square inheriting Rectangle where setting width also changes height.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-3-0",
+   "category": "C#",
+   "level": "Medium",
+   "question": "IEnumerable vs IQueryable?",
+   "answer": "IEnumerable filters in memory after loading data. IQueryable builds an expression tree translated to SQL, so filtering happens in the database.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-3-1",
+   "category": "C#",
+   "level": "Easy",
+   "question": "What is deferred execution?",
+   "answer": "A LINQ query runs only when enumerated (foreach, ToList). Enumerating twice runs it twice.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-4-0",
+   "category": "C#",
+   "level": "Medium",
+   "question": "Does async make code faster?",
+   "answer": "Not a single call. It improves scalability by freeing threads during I/O waits. For CPU work use Task.Run or parallelism.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-4-1",
+   "category": "C#",
+   "level": "Easy",
+   "question": "Why avoid async void?",
+   "answer": "Exceptions can't be caught by the caller and it can't be awaited. Only use it for event handlers.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-5-0",
+   "category": "C#",
+   "level": "Medium",
+   "question": "What are generic constraints?",
+   "answer": "where T : class / struct / new() / SomeBase / ISomething limit which types can be used, so you can call members safely.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-5-1",
+   "category": "C#",
+   "level": "Easy",
+   "question": "Func vs Action vs Predicate?",
+   "answer": "Func returns a value, Action returns void, Predicate<T> returns bool.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-6-0",
+   "category": "C#",
+   "level": "Medium",
+   "question": "throw vs throw ex?",
+   "answer": "throw keeps the original stack trace; throw ex resets it. Always use throw.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-6-1",
+   "category": "C#",
+   "level": "Easy",
+   "question": "Record vs class?",
+   "answer": "Records have value-based equality, built-in immutability and with-expressions. Classes have reference equality.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-7-0",
+   "category": "C#",
+   "level": "Medium",
+   "question": "How does garbage collection work?",
+   "answer": "Objects start in Gen 0; survivors move to Gen 1 and 2. Gen 0 collections are frequent and cheap. Large objects (>85KB) go to the LOH.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-7-1",
+   "category": "C#",
+   "level": "Easy",
+   "question": "Dispose vs Finalize?",
+   "answer": "Dispose is called deterministically (using). A finalizer is a GC-run safety net, slower and non-deterministic.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-8-0",
+   "category": "C#",
+   "level": "Hard",
+   "question": "Which design patterns have you used in real projects?",
+   "answer": "Give 2-3 concrete ones: e.g. Strategy for payment providers, Decorator for caching/retries, Mediator via MediatR for CQRS. Explain the problem each solved.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-8-1",
+   "category": "C#",
+   "level": "Hard",
+   "question": "Decorator vs inheritance?",
+   "answer": "Decorator wraps an object at runtime through the same interface and can be stacked; inheritance fixes behaviour at compile time and leads to class explosion.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-9-0",
+   "category": "C#",
+   "level": "Hard",
+   "question": "Why can't you use lock with await?",
+   "answer": "lock can't contain await because the continuation may run on a different thread. Use SemaphoreSlim.WaitAsync instead.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-9-1",
+   "category": "C#",
+   "level": "Hard",
+   "question": "How do you find a race condition?",
+   "answer": "Reproduce under load, look for shared mutable state, add logging with thread ids, and fix with immutability, locks or concurrent collections.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-10-0",
+   "category": "C#",
+   "level": "Hard",
+   "question": "What is thread pool starvation?",
+   "answer": "Threads are blocked waiting on async work (.Result/.Wait), so the pool can't serve new requests and latency spikes. Fix: async all the way.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-10-1",
+   "category": "C#",
+   "level": "Hard",
+   "question": "When would you use ValueTask?",
+   "answer": "Hot paths that usually complete synchronously (e.g. cache hits) to avoid allocating a Task. Don't await it twice.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-11-0",
+   "category": "C#",
+   "level": "Hard",
+   "question": "What is Span<T>?",
+   "answer": "A stack-only view over contiguous memory (arrays, strings, stack memory) that lets you slice without copying or allocating.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-11-1",
+   "category": "C#",
+   "level": "Hard",
+   "question": "How do you find a memory leak in .NET?",
+   "answer": "Monitor with dotnet-counters, take dumps with dotnet-dump/gcdump, compare heaps, and look for objects rooted by statics, events or caches.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-12-0",
+   "category": "C#",
+   "level": "Hard",
+   "question": "Why is reflection slow and how do you avoid it?",
+   "answer": "It resolves metadata at runtime and prevents inlining. Cache results, use compiled expressions, or use source generators.",
+   "followUp": ""
+  },
+  {
+   "id": "t-csharp-12-1",
+   "category": "C#",
+   "level": "Hard",
+   "question": "What are source generators?",
+   "answer": "Compile-time code generators that produce C# from your code, removing runtime reflection costs.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-0-0",
+   "category": "ASP.NET Core",
+   "level": "Medium",
+   "question": "What is middleware?",
+   "answer": "A component in the request pipeline that can handle a request, call the next one, and process the response.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-0-1",
+   "category": "ASP.NET Core",
+   "level": "Easy",
+   "question": "Why does middleware order matter?",
+   "answer": "Each runs in sequence: e.g. UseAuthentication must run before UseAuthorization, and exception handling must be first to catch everything.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-1-0",
+   "category": "ASP.NET Core",
+   "level": "Medium",
+   "question": "Transient vs scoped vs singleton?",
+   "answer": "Transient: new instance per injection. Scoped: one per HTTP request. Singleton: one for the whole app lifetime.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-1-1",
+   "category": "ASP.NET Core",
+   "level": "Easy",
+   "question": "What is a captive dependency?",
+   "answer": "A shorter-lived service (scoped) held by a longer-lived one (singleton), so it lives too long — e.g. a DbContext shared across requests.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-2-0",
+   "category": "ASP.NET Core",
+   "level": "Medium",
+   "question": "PUT vs PATCH?",
+   "answer": "PUT replaces the whole resource; PATCH updates part of it.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-2-1",
+   "category": "ASP.NET Core",
+   "level": "Easy",
+   "question": "Which status code for create, validation error, not found?",
+   "answer": "201 Created (with Location header), 400 Bad Request, 404 Not Found.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-3-0",
+   "category": "ASP.NET Core",
+   "level": "Medium",
+   "question": "What is the N+1 problem?",
+   "answer": "Loading a list, then running one extra query per item for related data. Fix with Include or a projection with Select.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-3-1",
+   "category": "ASP.NET Core",
+   "level": "Easy",
+   "question": "Why AsNoTracking?",
+   "answer": "Read-only queries skip change tracking, using less memory and CPU.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-4-0",
+   "category": "ASP.NET Core",
+   "level": "Medium",
+   "question": "How do you handle exceptions globally?",
+   "answer": "IExceptionHandler or a custom middleware that logs and returns a consistent ProblemDetails response.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-4-1",
+   "category": "ASP.NET Core",
+   "level": "Easy",
+   "question": "What is structured logging?",
+   "answer": "Logging with named properties ({OrderId}) instead of plain strings, so logs can be searched and filtered.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-5-0",
+   "category": "ASP.NET Core",
+   "level": "Medium",
+   "question": "Explain the JWT + refresh token flow.",
+   "answer": "Login returns a short access token and a long refresh token. When the access token expires, the client sends the refresh token to get a new pair; old refresh tokens are rotated and revoked.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-5-1",
+   "category": "ASP.NET Core",
+   "level": "Easy",
+   "question": "Authentication vs authorization?",
+   "answer": "Authentication: who you are. Authorization: what you are allowed to do.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-6-0",
+   "category": "ASP.NET Core",
+   "level": "Medium",
+   "question": "In-memory vs distributed cache?",
+   "answer": "In-memory lives in one process (lost on restart, not shared). Distributed (Redis) is shared across instances.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-6-1",
+   "category": "ASP.NET Core",
+   "level": "Easy",
+   "question": "How do you invalidate cache?",
+   "answer": "Remove or update the key on writes, plus a TTL as a safety net.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-7-0",
+   "category": "ASP.NET Core",
+   "level": "Medium",
+   "question": "Why create a scope inside BackgroundService?",
+   "answer": "It's a singleton, so it must create a scope to use scoped services like DbContext.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-7-1",
+   "category": "ASP.NET Core",
+   "level": "Easy",
+   "question": "Unit vs integration test?",
+   "answer": "Unit tests one class with mocked dependencies. Integration tests run the real pipeline (routing, DI, DB) together.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-8-0",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "Explain Clean Architecture and its dependency rule.",
+   "answer": "Layers point inward: API → Application → Domain; Infrastructure implements Application interfaces. Business rules never depend on frameworks or databases.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-8-1",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "When is CQRS overkill?",
+   "answer": "Simple CRUD apps with no different read/write needs; it adds files and indirection without benefit.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-9-0",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "What is a circuit breaker?",
+   "answer": "After too many failures it 'opens' and fails fast for a while, protecting both services, then tries again (half-open).",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-9-1",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "Is it safe to retry every request?",
+   "answer": "No. Only retry idempotent operations or use idempotency keys, or you may charge a customer twice.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-10-0",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "Offset vs cursor pagination?",
+   "answer": "Offset (Skip/Take) gets slow on deep pages and shifts when data changes. Cursor (WHERE Id > lastId) is fast and stable.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-10-1",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "How do you make a POST idempotent?",
+   "answer": "The client sends an Idempotency-Key; the server stores the key with the result and returns the same result for repeats.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-11-0",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "Logs vs metrics vs traces?",
+   "answer": "Logs: detailed events. Metrics: numbers over time (rates, latencies). Traces: one request's path across services.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-11-1",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "Liveness vs readiness?",
+   "answer": "Liveness: is the process alive (restart if not). Readiness: can it serve traffic now (dependencies OK).",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-12-0",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "Monolith vs microservices?",
+   "answer": "Monoliths are simpler to build, test and deploy. Microservices allow independent scaling and deploys but add network, data consistency and ops complexity.",
+   "followUp": ""
+  },
+  {
+   "id": "t-dotnet-12-1",
+   "category": "ASP.NET Core",
+   "level": "Hard",
+   "question": "What is the Outbox pattern?",
+   "answer": "Write the event to an outbox table in the same DB transaction as the business change, then publish it asynchronously, so data and events never get out of sync.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-0-0",
+   "category": "Angular",
+   "level": "Medium",
+   "question": "What is a standalone component?",
+   "answer": "A component that declares its own imports and doesn't need an NgModule. It's the default in modern Angular.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-0-1",
+   "category": "Angular",
+   "level": "Easy",
+   "question": "Types of data binding?",
+   "answer": "Interpolation {{}}, property binding [x], event binding (x), and two-way binding [(x)].",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-1-0",
+   "category": "Angular",
+   "level": "Medium",
+   "question": "How do parent and child components communicate?",
+   "answer": "Parent → child with inputs, child → parent with outputs/events, and siblings via a shared service.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-1-1",
+   "category": "Angular",
+   "level": "Easy",
+   "question": "Why use track in @for?",
+   "answer": "So Angular can reuse DOM elements by id instead of re-rendering the whole list.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-2-0",
+   "category": "Angular",
+   "level": "Medium",
+   "question": "Why use services?",
+   "answer": "To share data and logic between components and keep components focused on the UI.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-2-1",
+   "category": "Angular",
+   "level": "Easy",
+   "question": "What does providedIn: 'root' do?",
+   "answer": "Registers one app-wide instance, and allows tree-shaking if unused.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-3-0",
+   "category": "Angular",
+   "level": "Medium",
+   "question": "Observable vs Promise?",
+   "answer": "Observables are lazy, can emit many values and can be cancelled; Promises emit once and start immediately.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-3-1",
+   "category": "Angular",
+   "level": "Easy",
+   "question": "switchMap vs mergeMap?",
+   "answer": "switchMap cancels the previous inner request (search); mergeMap runs all in parallel.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-4-0",
+   "category": "Angular",
+   "level": "Medium",
+   "question": "What is lazy loading?",
+   "answer": "Loading a route's code only when it's visited, making the first page load faster.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-4-1",
+   "category": "Angular",
+   "level": "Easy",
+   "question": "Are route guards security?",
+   "answer": "No, only UX. The API must still check authorization on every request.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-5-0",
+   "category": "Angular",
+   "level": "Medium",
+   "question": "Reactive vs template-driven forms?",
+   "answer": "Reactive: model in TS, explicit, testable, good for complex forms. Template-driven: model in the template, quick for simple forms.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-5-1",
+   "category": "Angular",
+   "level": "Easy",
+   "question": "How do you write a custom validator?",
+   "answer": "A function taking an AbstractControl and returning null (valid) or an errors object.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-6-0",
+   "category": "Angular",
+   "level": "Medium",
+   "question": "What is an HTTP interceptor?",
+   "answer": "Middleware for HttpClient that can change requests or responses globally.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-6-1",
+   "category": "Angular",
+   "level": "Easy",
+   "question": "Where do you store the JWT?",
+   "answer": "Memory or an httpOnly cookie is safest; localStorage is easy but exposed to XSS.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-7-0",
+   "category": "Angular",
+   "level": "Medium",
+   "question": "What is change detection?",
+   "answer": "Angular's process of checking component state and updating the DOM. Zone.js triggers it by default; signals enable finer-grained updates.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-7-1",
+   "category": "Angular",
+   "level": "Easy",
+   "question": "Signals vs RxJS?",
+   "answer": "Signals for synchronous UI state; RxJS for async streams and events (HTTP, websockets). They interoperate via toSignal/toObservable.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-8-0",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "When would you use NgRx?",
+   "answer": "Large apps with lots of shared state, complex async flows and a need for strict patterns and devtools. Not for small apps.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-8-1",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "Where should server data live?",
+   "answer": "In a cache/store layer (service or NgRx) with loading/error states, not duplicated across components.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-9-0",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "How do you improve Angular performance?",
+   "answer": "OnPush/signals, lazy loading and @defer, track in loops, virtual scroll, avoid heavy template functions, and analyze bundle size.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-9-1",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "What does @defer do?",
+   "answer": "Splits a template block into a separate chunk loaded only when a trigger fires (viewport, idle, interaction).",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-10-0",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "Component vs directive?",
+   "answer": "A component has its own template; a directive adds behaviour to an existing element or template.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-10-1",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "What is ControlValueAccessor?",
+   "answer": "An interface that lets a custom component act as a form control with formControlName/ngModel.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-11-0",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "How do you test a component that calls an API?",
+   "answer": "Mock the service (or use HttpTestingController), render with TestBed, trigger events, and assert the DOM.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-11-1",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "Unit vs E2E tests in Angular?",
+   "answer": "Unit tests check pieces in isolation and run fast; E2E tests drive a real browser through user flows.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-12-0",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "How does Angular prevent XSS?",
+   "answer": "It sanitizes and escapes values bound in templates. Risk comes from bypassSecurityTrust* and innerHTML with untrusted data.",
+   "followUp": ""
+  },
+  {
+   "id": "t-angular-12-1",
+   "category": "Angular",
+   "level": "Hard",
+   "question": "When would you use micro-frontends?",
+   "answer": "Large orgs with multiple teams needing independent deploys; otherwise the complexity isn't worth it.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-0-0",
+   "category": "SQL Server",
+   "level": "Medium",
+   "question": "INNER vs LEFT JOIN?",
+   "answer": "INNER keeps only matching rows; LEFT keeps every row from the left table, with NULLs where there is no match.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-0-1",
+   "category": "SQL Server",
+   "level": "Easy",
+   "question": "WHERE vs HAVING?",
+   "answer": "WHERE filters rows before grouping; HAVING filters groups after aggregation.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-1-0",
+   "category": "SQL Server",
+   "level": "Medium",
+   "question": "What is normalization?",
+   "answer": "Organizing tables to reduce duplication and update anomalies, typically to 3NF.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-1-1",
+   "category": "SQL Server",
+   "level": "Easy",
+   "question": "How do you model many-to-many?",
+   "answer": "A junction table holding both foreign keys, usually as a composite primary key.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-2-0",
+   "category": "SQL Server",
+   "level": "Medium",
+   "question": "Clustered vs non-clustered index?",
+   "answer": "Clustered defines the row order in the table (one per table). Non-clustered is a separate structure pointing to rows (many per table).",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-2-1",
+   "category": "SQL Server",
+   "level": "Easy",
+   "question": "When can an index NOT be used?",
+   "answer": "Functions on the column (WHERE YEAR(Date)=2024), leading wildcards (LIKE '%abc'), implicit conversions, or wrong column order in a composite index.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-3-0",
+   "category": "SQL Server",
+   "level": "Medium",
+   "question": "How do you troubleshoot a slow query?",
+   "answer": "Check the execution plan and STATISTICS IO/TIME, look for scans and key lookups, add or fix indexes, rewrite non-SARGable filters, and check statistics and parameter sniffing.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-3-1",
+   "category": "SQL Server",
+   "level": "Easy",
+   "question": "Index seek vs scan?",
+   "answer": "A seek jumps directly to matching rows using the index; a scan reads the whole index or table.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-4-0",
+   "category": "SQL Server",
+   "level": "Medium",
+   "question": "Stored procedure vs function?",
+   "answer": "Procedures can change data, return multiple result sets and can't be used in SELECT. Functions return a value/table, can be used in queries, and can't change data.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-4-1",
+   "category": "SQL Server",
+   "level": "Easy",
+   "question": "Do stored procedures prevent SQL injection?",
+   "answer": "Parameterized ones do; building dynamic SQL by string concatenation inside them doesn't.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-5-0",
+   "category": "SQL Server",
+   "level": "Medium",
+   "question": "What does ACID mean?",
+   "answer": "Atomicity, Consistency, Isolation, Durability.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-5-1",
+   "category": "SQL Server",
+   "level": "Easy",
+   "question": "How do you prevent deadlocks?",
+   "answer": "Access tables in the same order, keep transactions short, use proper indexes, and consider snapshot isolation.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-6-0",
+   "category": "SQL Server",
+   "level": "Medium",
+   "question": "ROW_NUMBER vs RANK vs DENSE_RANK?",
+   "answer": "ROW_NUMBER is always unique; RANK leaves gaps after ties (1,1,3); DENSE_RANK doesn't (1,1,2).",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-6-1",
+   "category": "SQL Server",
+   "level": "Easy",
+   "question": "What is a CTE?",
+   "answer": "A named temporary result set for one query, used for readability and recursion.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-7-0",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "What do you look for in an execution plan?",
+   "answer": "Big scans, key lookups, estimate vs actual row gaps, implicit conversions, sorts/spills, and the most expensive operators.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-7-1",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "What is Query Store?",
+   "answer": "A built-in feature that records queries, plans and runtime stats so you can find regressions and force good plans.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-8-0",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "What is parameter sniffing?",
+   "answer": "SQL Server caches a plan built for the first parameter values; it can be badly wrong for other values with different data distribution.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-8-1",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "How do you fix it?",
+   "answer": "OPTION(RECOMPILE), OPTIMIZE FOR, plan guides/Query Store forcing, better indexing, or separate procedures for different cases.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-9-0",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "Optimistic vs pessimistic concurrency?",
+   "answer": "Optimistic checks a version on save and fails if changed (good for low conflict). Pessimistic locks rows up front (good for high conflict, hurts concurrency).",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-9-1",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "What is RCSI?",
+   "answer": "Read Committed Snapshot Isolation: readers see the last committed version from tempdb instead of waiting on writers' locks.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-10-0",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "How would you scale a database under heavy load?",
+   "answer": "Find top queries, index and tune them, add caching, move reads to replicas, archive or partition old data, and only then consider sharding.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-10-1",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "What is a read replica and its trade-off?",
+   "answer": "A copy that serves reads; it reduces load on the primary but may lag slightly (eventual consistency).",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-11-0",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "How do you do zero-downtime schema changes?",
+   "answer": "Expand/contract: add new structures, deploy code that writes both, backfill in batches, switch reads, then remove old structures.",
+   "followUp": ""
+  },
+  {
+   "id": "t-sql-11-1",
+   "category": "SQL Server",
+   "level": "Hard",
+   "question": "Why batch large updates?",
+   "answer": "One huge transaction holds locks for a long time, blocks users and grows the log; batches keep each one short.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-0-0",
+   "category": "Docker",
+   "level": "Medium",
+   "question": "Image vs container?",
+   "answer": "An image is the blueprint; a container is a running instance of it.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-0-1",
+   "category": "Docker",
+   "level": "Easy",
+   "question": "Container vs virtual machine?",
+   "answer": "Containers share the host OS kernel, so they are lighter and start in seconds. VMs run a full guest OS.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-1-0",
+   "category": "Docker",
+   "level": "Medium",
+   "question": "Why multi-stage builds?",
+   "answer": "The final image contains only the runtime and published output, not the SDK, making it smaller and safer.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-1-1",
+   "category": "Docker",
+   "level": "Easy",
+   "question": "Why copy the csproj before the source?",
+   "answer": "Layer caching: restore is re-run only when dependencies change, not on every code change.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-2-0",
+   "category": "Docker",
+   "level": "Medium",
+   "question": "Why does the API use Server=db and not localhost?",
+   "answer": "Inside Compose, each service is reachable by its service name on the shared network; localhost would mean the API container itself.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-2-1",
+   "category": "Docker",
+   "level": "Easy",
+   "question": "What does depends_on guarantee?",
+   "answer": "Only start order, not that the database is ready. Use health checks or retries.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-3-0",
+   "category": "Docker",
+   "level": "Medium",
+   "question": "How do you persist data in Docker?",
+   "answer": "Use named volumes (or bind mounts) so data lives outside the container's lifecycle.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-3-1",
+   "category": "Docker",
+   "level": "Easy",
+   "question": "How do you pass config to a .NET container?",
+   "answer": "Environment variables like ConnectionStrings__Default, which override appsettings.json.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-4-0",
+   "category": "Docker",
+   "level": "Medium",
+   "question": "How do you make Docker images smaller?",
+   "answer": "Multi-stage builds, slim/alpine/chiseled base images, .dockerignore, and fewer layers.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-4-1",
+   "category": "Docker",
+   "level": "Easy",
+   "question": "Why not run containers as root?",
+   "answer": "If the app is compromised, the attacker gets root inside the container, making escapes easier.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-5-0",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "Docker vs Kubernetes?",
+   "answer": "Docker builds and runs containers on one host; Kubernetes orchestrates many containers across hosts with scaling, healing and rolling updates.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-5-1",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "Pod vs Deployment vs Service?",
+   "answer": "Pod runs containers; Deployment manages pod replicas and updates; Service gives pods a stable address and load-balances.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-6-0",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "How do you secure Docker images?",
+   "answer": "Minimal base images, non-root, no secrets baked in, vulnerability scanning in CI, regular rebuilds and pinned versions.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-6-1",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "Why is a secret in a Dockerfile dangerous even if deleted later?",
+   "answer": "Earlier layers keep it; anyone with the image can extract it.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-7-0",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "A container keeps restarting. What do you check?",
+   "answer": "Logs (including previous run), exit code, OOMKilled, env vars/config, health probes, and dependency reachability.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-7-1",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "Exit code 137 means?",
+   "answer": "The process was killed (SIGKILL), usually by out-of-memory.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-8-0",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "When would you choose ECS over EKS?",
+   "answer": "When you want managed containers without Kubernetes complexity and are all-in on AWS.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-8-1",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "How do containers get secrets on AWS?",
+   "answer": "Injected at runtime from Secrets Manager/Parameter Store via the task definition or a CSI driver, never baked into images.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-9-0",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "How does the API wait for the DB to be ready?",
+   "answer": "A DB health check plus depends_on with condition: service_healthy, and retry logic in the app.",
+   "followUp": ""
+  },
+  {
+   "id": "t-docker-9-1",
+   "category": "Docker",
+   "level": "Hard",
+   "question": "What is .NET Aspire?",
+   "answer": "A .NET stack for orchestrating local multi-service apps (containers, config, telemetry dashboard) from C#.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-0-0",
+   "category": "CI/CD",
+   "level": "Medium",
+   "question": "CI vs Continuous Delivery vs Continuous Deployment?",
+   "answer": "CI automatically builds and tests every change. Delivery keeps every change releasable with a manual release step. Deployment releases automatically.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-0-1",
+   "category": "CI/CD",
+   "level": "Easy",
+   "question": "Why CI/CD?",
+   "answer": "Fast feedback, fewer integration bugs, repeatable releases, and less manual error.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-1-0",
+   "category": "CI/CD",
+   "level": "Medium",
+   "question": "Workflow vs job vs step?",
+   "answer": "A workflow is the YAML file triggered by events; it has jobs (run on separate runners, in parallel by default); jobs have sequential steps.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-1-1",
+   "category": "CI/CD",
+   "level": "Easy",
+   "question": "How do you make jobs run in order?",
+   "answer": "Use needs: [otherJob].",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-2-0",
+   "category": "CI/CD",
+   "level": "Medium",
+   "question": "How do you handle secrets in CI/CD?",
+   "answer": "Store them in the platform's secret store (GitHub Secrets, AWS Secrets Manager), never in code, and give each environment only the secrets it needs.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-2-1",
+   "category": "CI/CD",
+   "level": "Easy",
+   "question": "What are environments in GitHub Actions?",
+   "answer": "Named deploy targets with their own secrets, protection rules and required reviewers.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-3-0",
+   "category": "CI/CD",
+   "level": "Medium",
+   "question": "Why tag images with the commit SHA?",
+   "answer": "Every image maps to exact code, so you can redeploy or roll back precisely. 'latest' is ambiguous.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-3-1",
+   "category": "CI/CD",
+   "level": "Easy",
+   "question": "What is a container registry?",
+   "answer": "A storage service for images, e.g. Docker Hub, GHCR, AWS ECR.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-4-0",
+   "category": "CI/CD",
+   "level": "Medium",
+   "question": "Blue/green vs canary?",
+   "answer": "Blue/green switches all traffic at once between two environments. Canary moves a small slice first and grows it if metrics stay healthy.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-4-1",
+   "category": "CI/CD",
+   "level": "Easy",
+   "question": "How do you roll back a bad release?",
+   "answer": "Redeploy the previous image tag (or switch blue/green back), and make database migrations backward compatible so the old code still works.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-5-0",
+   "category": "CI/CD",
+   "level": "Medium",
+   "question": "What quality gates do you use?",
+   "answer": "Build, unit and integration tests, coverage threshold, linting, security scans, and branch protection requiring green checks before merge.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-5-1",
+   "category": "CI/CD",
+   "level": "Easy",
+   "question": "How do you speed up a slow pipeline?",
+   "answer": "Caching dependencies, running jobs in parallel, only running affected tests, and reusing Docker layers.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-6-0",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "How do you handle database migrations in CI/CD?",
+   "answer": "Generate idempotent scripts or bundles, apply them as a separate gated step, and keep them backward compatible so old and new code both work.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-6-1",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "Can you always roll back a migration?",
+   "answer": "Not safely if data was dropped. Prefer forward-only, additive changes and fix forward.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-7-0",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "Why Infrastructure as Code?",
+   "answer": "Repeatable, reviewable, versioned environments; no manual drift between staging and production.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-7-1",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "What is Terraform state?",
+   "answer": "A file mapping your code to real resources; keep it remote (S3 + lock) so the team shares it safely.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-8-0",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "Trunk-based vs GitFlow?",
+   "answer": "Trunk-based merges small changes to main continuously (fast, needs good tests and flags). GitFlow uses long-lived branches (more control, slower, merge pain).",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-8-1",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "What are feature flags for?",
+   "answer": "Deploying code without releasing it, gradual rollouts, quick kill switches, and A/B tests.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-9-0",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "How do you keep pipelines DRY?",
+   "answer": "Reusable workflows (workflow_call), composite actions and shared templates.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-9-1",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "What is a matrix build?",
+   "answer": "Running the same job across combinations (versions, OSes, projects) in parallel.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-10-0",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "Why use OIDC for cloud deploys?",
+   "answer": "No long-lived secrets to leak; GitHub gets short-lived credentials for a specific role and repo.",
+   "followUp": ""
+  },
+  {
+   "id": "t-cicd-10-1",
+   "category": "CI/CD",
+   "level": "Hard",
+   "question": "What security checks belong in a pipeline?",
+   "answer": "Secret scanning, dependency vulnerability scans, SAST (e.g. CodeQL), image scanning, and IaC policy checks.",
+   "followUp": ""
+  },
+  {
+   "id": "sc-0",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Production API is slow every day at 2 PM. How do you debug it?",
+   "answer": "Check what's different at 2 PM: traffic spike, scheduled jobs, backups, cache expiry. Use metrics/APM to find whether it's CPU, DB, or external calls; check DB waits, blocking and slow queries in Query Store at that time; correlate with logs/traces. Fix the root cause (move the job, add index, scale out), then add an alert.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-1",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Design an order system that handles 10,000 orders per minute.",
+   "answer": "Stateless API behind a load balancer, autoscaled. Accept orders quickly, validate, write to DB with idempotency keys, publish events via Outbox to a queue. Workers handle payment, inventory and notifications asynchronously. Cache catalog reads in Redis, partition/index the orders table, use read replicas for reporting, and monitor queue depth and latency.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-2",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How would you migrate a monolith to microservices?",
+   "answer": "Don't big-bang. Find clear bounded contexts, start with one low-risk, high-value module using the Strangler Fig pattern behind an API gateway, give it its own data, sync via events, and repeat. Invest first in CI/CD, observability and contracts.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-3",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "A deployment broke production. What do you do?",
+   "answer": "Stabilize first: roll back to the last good version or disable the feature flag. Communicate status. Then find root cause using logs/traces, write a blameless postmortem, and add a test or check so it can't happen again.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-4",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Memory usage of your .NET API keeps growing until it crashes. Steps?",
+   "answer": "Confirm with dotnet-counters (GC heap, Gen2 size). Take two memory dumps over time and compare which objects grow. Common causes: static caches without limits, event handlers not unsubscribed, HttpClient misuse, large objects, or captive dependencies. Fix and verify under a load test.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-5",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Two users update the same record at the same time and one change is lost. How do you fix it?",
+   "answer": "Use optimistic concurrency with a rowversion column; on conflict return 409 and let the user reload/merge. For hot counters, use atomic DB updates instead of read-modify-write.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-6",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Your SQL query was fast yesterday and is slow today with no code change. Why?",
+   "answer": "Likely a plan change: parameter sniffing, outdated statistics, data growth, or index fragmentation. Check Query Store for plan regressions, update statistics, force the good plan short-term, and fix the query or indexes long-term.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-7",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How do you design a secure login system?",
+   "answer": "Hash passwords with a slow algorithm (ASP.NET Identity/bcrypt), short-lived JWTs + rotating refresh tokens stored securely, MFA option, account lockout and rate limiting, HTTPS only, audit logs, and no sensitive data in tokens.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-8",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "A third-party payment API is unreliable. How do you integrate it?",
+   "answer": "Timeouts, retries with backoff only for safe cases, idempotency keys, circuit breaker, a queue for async processing, webhooks for final status, reconciliation job, and clear user messaging for pending payments.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-9",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How would you design file upload for large files (1 GB)?",
+   "answer": "Upload directly from the browser to S3 with pre-signed multipart URLs, not through the API. API only issues URLs and records metadata. Process files asynchronously (virus scan, thumbnails) triggered by S3 events; limit size and type.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-10",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Your Angular app loads slowly on mobile. What do you do?",
+   "answer": "Measure with Lighthouse. Reduce bundle size (lazy routes, @defer, remove heavy libs), enable compression and caching via CDN, optimize images, use OnPush/signals, consider SSR for first paint, and fix slow APIs.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-11",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How do you handle a breaking API change with mobile clients that can't update quickly?",
+   "answer": "Version the API (v1 and v2 side by side), keep v1 working, track usage of v1, communicate deprecation dates, and remove it only after traffic drops.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-12",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How do you ensure data consistency across microservices?",
+   "answer": "Avoid distributed transactions. Use the Saga pattern (choreography with events or orchestration) with compensating actions, the Outbox pattern for reliable events, and idempotent consumers.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-13",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Your cache shows stale data to users. How do you fix it?",
+   "answer": "Invalidate or update cache on writes (cache-aside), use events to invalidate across services, keep short TTLs for volatile data, and version cache keys when shapes change.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-14",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "A junior's PR works but is poorly designed. How do you review it?",
+   "answer": "Start with what's good, explain the why behind each suggestion with references, separate must-fix (bugs, security) from nice-to-have, offer to pair, and keep the tone about the code, not the person.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-15",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How would you estimate and plan a 3-month feature?",
+   "answer": "Break it into milestones and thin vertical slices, spike unknowns first, estimate in ranges, identify dependencies and risks, deliver an MVP early for feedback, and re-plan every sprint with real velocity.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-16",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Your team keeps having production bugs. What changes would you push?",
+   "answer": "Better automated tests (especially integration), code review checklists, CI quality gates, feature flags and smaller releases, staging that mirrors production, monitoring with alerts, and blameless postmortems with tracked action items.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-17",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How do you design multi-tenancy for a SaaS app?",
+   "answer": "Choose isolation: shared DB with TenantId column (cheap, use EF global query filters), schema per tenant, or DB per tenant (strongest isolation, highest cost). Resolve tenant from subdomain/token, enforce it in every query, and scope caches and files by tenant.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-18",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How would you implement real-time notifications for 100k users?",
+   "answer": "SignalR with a Redis backplane or Azure SignalR Service for scale-out, users grouped by id, messages from a queue/event, fallback to stored notifications for offline users, and connection limits/auth on the hub.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-19",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "An endpoint gets hit by a bot sending thousands of requests. What do you do?",
+   "answer": "Rate limit per IP/user/API key, add WAF rules, require auth or CAPTCHA where suitable, cache responses, block bad actors, and alert on traffic anomalies.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-20",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How do you decide between SQL and NoSQL?",
+   "answer": "SQL for relational data, transactions and complex queries. NoSQL (document, key-value) for flexible schemas, very high write scale or simple access patterns. Many systems use both.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-21",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Design a reporting dashboard over millions of rows.",
+   "answer": "Don't query OLTP tables live. Pre-aggregate with scheduled jobs or materialized/indexed views, use a read replica or data warehouse, cache results, paginate, and compute heavy exports asynchronously.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-22",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Background jobs are running twice. Why and how to fix?",
+   "answer": "Multiple app instances each running the scheduler, or retries after timeouts. Use a distributed lock or a job system with single-execution guarantees (Hangfire, Quartz clustered), and make jobs idempotent.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-23",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How would you move a .NET app from on-prem to AWS?",
+   "answer": "Assess dependencies, containerize the app, move the DB to RDS (DMS for data), store files in S3, secrets in Secrets Manager, set up CI/CD and monitoring, run in parallel, then cut over DNS with a rollback plan.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-24",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How do you handle configuration across dev, staging and production?",
+   "answer": "appsettings per environment, environment variables for overrides, secrets from a vault (never in Git), feature flags for behaviour, and the same image promoted across environments.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-25",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Tell me about the hardest bug you fixed.",
+   "answer": "STAR: describe the symptom and impact, how you narrowed it down (logs, reproduction, hypotheses), the root cause, the fix, and what you changed so it can't recur. Pick a real, technical one.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-26",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How do you handle disagreement with your tech lead on a design?",
+   "answer": "Understand their reasoning first, present data/trade-offs (prototype, benchmark), propose a time-boxed experiment, and if the decision goes the other way, commit fully and document it (ADR).",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-27",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "How do you mentor junior developers?",
+   "answer": "Pair programming, clear code review feedback with reasons, small ownership tasks that grow, regular 1:1s, sharing docs/resources, and encouraging them to present what they learn.",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-28",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Why should we hire you for a senior role?",
+   "answer": "Connect your 4-5 years of results to their needs: end-to-end ownership (API, Angular, SQL, DevOps), production problems you solved with measurable impact, and how you raise team quality (reviews, mentoring, CI/CD).",
+   "followUp": "What trade-offs did you consider?"
+  },
+  {
+   "id": "sc-29",
+   "category": "🧠 Senior Scenarios",
+   "level": "Hard",
+   "question": "Walk me through how a request travels from the browser to the database and back in your app.",
+   "answer": "DNS → load balancer/Nginx → Kestrel → middleware (exception handling, auth, rate limit) → routing → controller → MediatR handler → validation → EF Core → SQL Server → DTO mapping → JSON response → Angular interceptor → component update. Mention caching, logging and tracing along the way.",
+   "followUp": "What trade-offs did you consider?"
   }
  ],
  "coding": [
